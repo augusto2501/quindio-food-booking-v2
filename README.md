@@ -11,6 +11,36 @@ Reservas de mesa en restaurantes de los 12 municipios del Quindío. Es la nueva 
 | Infraestructura | Docker Compose · nginx |
 | Pruebas | Vitest (API y web) · prueba de humo de punta a punta |
 
+## Capturas
+
+![Portada: buscador por municipio sobre el valle, con una reserva confirmada de ejemplo](docs/capturas/inicio.jpg)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/inicio-experiencias.jpg" alt="Experiencias de la semana en la portada"><br><sub><b>Experiencias de la semana.</b> La foto de la finca se abre al hacer scroll.</sub></td>
+    <td width="50%"><img src="docs/capturas/restaurantes.jpg" alt="Listado de restaurantes con filtros y rango de precio"><br><sub><b>Restaurantes.</b> Filtros por municipio y cocina, calificación y precio por persona.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/ficha-reserva.jpg" alt="Ficha del restaurante con la carta y el panel de reserva"><br><sub><b>Reserva.</b> Solo aparecen las horas con mesa libre; la carta muestra fotos y precios en pesos.</sub></td>
+    <td><img src="docs/capturas/resenas.jpg" alt="Reseñas verificadas con respuesta del restaurante"><br><sub><b>Reseñas verificadas.</b> Solo opina quien llegó con reserva; el restaurante responde en público.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/experiencias.jpg" alt="Catálogo de experiencias con cupos"><br><sub><b>Experiencias.</b> Catas, clases y cenas con cupos limitados.</sub></td>
+    <td><img src="docs/capturas/mis-reservas.jpg" alt="Mis reservas del cliente"><br><sub><b>Mis reservas.</b> Código de reserva, estado y cancelación.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/capturas/panel-estadisticas.jpg" alt="Panel del restaurante con estadísticas"><br><sub><b>Panel del restaurante.</b> Reservas por día, horas de llegada, días de la semana e inasistencia.</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/capturas/movil-inicio.jpg" alt="Portada en el celular" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/capturas/movil-carta.jpg" alt="Carta del restaurante en el celular" width="260">
+</p>
+
+<sub>Capturas tomadas de la aplicación corriendo en Docker con los datos de demostración.</sub>
+
 ## Qué hace
 
 - **Clientes**: buscan restaurantes por municipio y cocina, ven horarios con mesa realmente libre, reservan con confirmación inmediata y cancelan hasta 2 horas antes.
