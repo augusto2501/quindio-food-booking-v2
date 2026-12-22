@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MUNICIPALITIES } from '@qfb/contracts';
+import type { MunicipalityCount } from '@qfb/contracts';
+import { RestaurantsApi } from '../core/api/restaurants.api';
 
 @Component({
   selector: 'qfb-site-footer',
@@ -18,8 +19,12 @@ import { MUNICIPALITIES } from '@qfb/contracts';
         <div>
           <p class="text-xs font-bold tracking-[0.28em] text-gold-300 uppercase">Municipios</p>
           <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-paper/70">
-            @for (m of municipalities; track m) {
-              <li><a [routerLink]="['/restaurantes']" [queryParams]="{ municipio: m }" class="hover:text-gold-300">{{ m }}</a></li>
+            @for (m of municipalities(); track m.municipality) {
+              <li>
+                <a [routerLink]="['/restaurantes']" [queryParams]="{ municipio: m.municipality }" class="hover:text-gold-300">
+                  {{ m.municipality }} <span class="text-paper/40">({{ m.restaurants }})</span>
+                </a>
+              </li>
             }
           </ul>
         </div>
@@ -28,6 +33,7 @@ import { MUNICIPALITIES } from '@qfb/contracts';
           <ul class="mt-4 space-y-1.5">
             <li><a routerLink="/registro" [queryParams]="{ rol: 'restaurante' }" class="hover:text-gold-300">Registra tu restaurante</a></li>
             <li><a routerLink="/privacidad" class="hover:text-gold-300">Tratamiento de datos (Ley 1581)</a></li>
+            <li><a routerLink="/creditos-fotos" class="hover:text-gold-300">Créditos de fotografías</a></li>
           </ul>
         </div>
       </div>
@@ -38,6 +44,14 @@ import { MUNICIPALITIES } from '@qfb/contracts';
   `,
 })
 export class SiteFooter {
-  protected readonly municipalities = MUNICIPALITIES;
+  /** Solo municipios con restaurantes publicados: ningún enlace lleva a una lista vacía. */
+  protected readonly municipalities = signal<MunicipalityCount[]>([]);
+
+  constructor() {
+    inject(RestaurantsApi)
+      .municipalities()
+      .then((list) => this.municipalities.set(list))
+      .catch(() => undefined);
+  }
   protected readonly year = new Date().getFullYear();
 }

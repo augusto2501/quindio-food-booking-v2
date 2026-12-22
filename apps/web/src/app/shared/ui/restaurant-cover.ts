@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { Cuisine } from '@qfb/contracts';
+import type { CoverPhoto, Cuisine } from '@qfb/contracts';
+import { PHOTOS, photoSrc, photoSrcSet } from '../photos';
 
 interface CoverPalette {
   bg: string;
@@ -24,9 +25,24 @@ const PALETTES: Record<Cuisine, CoverPalette> = {
 @Component({
   selector: 'qfb-restaurant-cover',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block overflow-hidden', '[style.background]': 'palette().bg', 'aria-hidden': 'true' },
+  host: { class: 'block overflow-hidden', '[style.background]': 'palette().bg' },
   template: `
-    <svg viewBox="0 0 400 260" class="h-full w-full" preserveAspectRatio="xMinYMid slice">
+    @if (photoInfo(); as p) {
+      <img
+        class="h-full w-full object-cover"
+        [style.object-position]="p.focus ?? '50% 50%'"
+        [src]="src()"
+        [srcset]="srcset()"
+        [sizes]="sizes()"
+        [alt]="decorative() ? '' : p.alt"
+        [width]="p.width"
+        [height]="p.height"
+        [attr.loading]="priority() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="priority() ? 'high' : null"
+        decoding="async"
+      />
+    } @else {
+    <svg aria-hidden="true" viewBox="0 0 400 260" class="h-full w-full" preserveAspectRatio="xMinYMid slice">
       @switch (palette().motif) {
         @case ('leaf') {
           <g [attr.stroke]="palette().accent" fill="none" stroke-width="2" opacity=".55">
@@ -65,6 +81,7 @@ const PALETTES: Record<Cuisine, CoverPalette> = {
         letter-spacing="4" opacity=".75">{{ municipality().toUpperCase() }}</text>
       }
     </svg>
+    }
   `,
 })
 export class RestaurantCover {
@@ -73,6 +90,20 @@ export class RestaurantCover {
   readonly municipality = input.required<string>();
   /** En la cabecera de la ficha el título ya dice nombre y municipio: solo el motivo. */
   readonly showText = input(true);
+  /** Foto curada elegida por el restaurante; sin foto se dibuja la portada ilustrada. */
+  readonly photo = input<CoverPhoto | null>(null);
+  /** Solo la imagen principal visible al cargar (LCP) se pide con prioridad. */
+  readonly priority = input(false);
+  /** Dentro de un enlace que ya nombra el restaurante, la foto es decorativa (alt vacío). */
+  readonly decorative = input(false);
+  readonly sizes = input('(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw');
+
+  protected readonly photoInfo = computed(() => {
+    const key = this.photo();
+    return key ? PHOTOS[key] : null;
+  });
+  protected readonly src = computed(() => photoSrc(this.photo()!));
+  protected readonly srcset = computed(() => photoSrcSet(this.photo()!));
 
   protected readonly palette = computed(() => PALETTES[this.cuisine()]);
   protected readonly initial = computed(() => this.name().trim().charAt(0).toUpperCase());

@@ -82,6 +82,13 @@ expect 200 "$(req POST "/owner/restaurants/$RID/publish" "$OWNER_TOKEN" -)" "pub
 expect 403 "$(req PUT "/owner/restaurants/$RID" "$RIVAL_TOKEN" "$PROFILE")" "un cliente no puede editarlo (403 por rol)"
 expect 200 "$(req GET "/restaurants/$SLUG" - -)" "ficha pública"
 
+# Carta: el dueño agrega un plato y aparece en la carta pública con su precio.
+expect 201 "$(req POST "/owner/restaurants/$RID/menu" "$OWNER_TOKEN" '{"category":"Platos fuertes","name":"Trucha al ajillo","description":"Con patacón.","priceCop":34000,"photo":"trucha-almendras"}')" "plato agregado a la carta"
+expect 422 "$(req POST "/owner/restaurants/$RID/menu" "$OWNER_TOKEN" '{"category":"Platos fuertes","name":"trucha al ajillo","priceCop":34000}')" "plato duplicado rechazado"
+expect 400 "$(req POST "/owner/restaurants/$RID/menu" "$OWNER_TOKEN" '{"category":"Platos fuertes","name":"Foto ajena","priceCop":34000,"photo":"../../etc/passwd"}')" "foto fuera del catálogo rechazada"
+expect 200 "$(req GET "/restaurants/$SLUG/menu" - -)" "carta pública"
+[ "$(body | json "d[0]['priceCop']")" = "34000" ] && pass "precio en pesos en la carta pública" || fail "precio en la carta pública"
+
 echo "Reservas"
 DATE=$(TZ=America/Bogota date -d '+2 days' +%F)
 expect 200 "$(req GET "/restaurants/$RID/availability?date=$DATE&partySize=2" - -)" "disponibilidad"
@@ -122,4 +129,7 @@ sed -i "s/\t[^\t]*$/\t$OLD/" "$WORK/old.jar"
 expect 401 "$(req POST /auth/refresh - - "$WORK/old.jar")" "reutilizar un refresh token viejo → 401"
 expect 401 "$(req POST /auth/refresh - - "$WORK/client.jar")" "…y revoca toda la familia (token robado inútil)"
 expect 401 "$(req GET /reservations/mine "$CLIENT_TOKEN" -)" "el access token anterior queda revocado al instante"
+# El restaurante de prueba no debe quedar en el listado público de la demo.
+expect 200 "$(req POST "/owner/restaurants/$RID/unpublish" "$OWNER_TOKEN" -)" "restaurante de prueba despublicado"
+
 echo "Todo OK"

@@ -33,6 +33,15 @@ for name in postgres_superuser_password db_owner_password db_app_password admin_
   fi
 done
 
+# Contraseña de los usuarios de demostración: aleatoria pero fácil de escribir
+# (Demo-xxxx-xxxx-xxxx-xxxx), porque se teclea al probar la web.
+if [[ ! -f secrets/demo_password ]]; then
+  groups=()
+  for _ in 1 2 3 4; do groups+=("$(openssl rand -hex 2)"); done
+  (IFS=-; printf 'Demo-%s' "${groups[*]}") > secrets/demo_password
+  echo "✔ secrets/demo_password"
+fi
+
 if [[ ! -f secrets/jwt_private.pem ]]; then
   openssl genpkey -algorithm ed25519 -out secrets/jwt_private.pem
   openssl pkey -in secrets/jwt_private.pem -pubout -out secrets/jwt_public.pem
@@ -42,4 +51,4 @@ fi
 # Los contenedores corren con otro usuario y leen los archivos montados; la
 # carpeta (700) impide que otros usuarios de este equipo los vean.
 chmod 644 secrets/*
-echo "Listo. Contraseña del administrador: secrets/admin_password"
+echo "Listo. Contraseña del administrador: secrets/admin_password · usuarios de demo: secrets/demo_password"

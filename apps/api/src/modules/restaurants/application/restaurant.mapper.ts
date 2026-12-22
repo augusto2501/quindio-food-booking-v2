@@ -10,6 +10,7 @@ export function toSummary(r: Restaurant): RestaurantSummary {
     cuisine: r.profile.cuisine,
     priceLevel: r.profile.priceLevel,
     maxPartySize: r.maxPartySize,
+    coverPhoto: r.profile.coverPhoto,
   };
 }
 

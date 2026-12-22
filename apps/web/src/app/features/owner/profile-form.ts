@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
 import {
+  COVER_PHOTOS,
   CUISINES,
   MUNICIPALITIES,
   RESERVATION_MINUTES_OPTIONS,
@@ -9,6 +10,7 @@ import {
 } from '@qfb/contracts';
 import { createFormErrors } from '../../shared/zod-form';
 import { Field } from '../../shared/ui/field';
+import { PHOTOS } from '../../shared/photos';
 
 const EMPTY: RestaurantProfileInput = {
   name: '',
@@ -19,6 +21,7 @@ const EMPTY: RestaurantProfileInput = {
   phone: '',
   priceLevel: 2,
   reservationMinutes: 90,
+  coverPhoto: null,
 };
 
 /** Formulario del perfil; valida con el mismo esquema que la API antes de enviar. */
@@ -60,6 +63,24 @@ const EMPTY: RestaurantProfileInput = {
           @for (m of minutes; track m) { <option [value]="m" [selected]="m === value().reservationMinutes">{{ m }} minutos</option> }
         </select>
       </qfb-field>
+      <fieldset class="sm:col-span-2">
+        <legend class="text-sm font-semibold text-forest-900">Foto de portada</legend>
+        <p class="mt-1 text-xs text-ink-soft">Fotos con licencia libre de la región. Sin foto, se usa una portada ilustrada según el tipo de cocina.</p>
+        <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          <label class="group block cursor-pointer">
+            <input type="radio" name="p-cover" class="peer sr-only" [checked]="value().coverPhoto === null" (change)="patch({ coverPhoto: null })" />
+            <span class="grid aspect-[4/3] place-items-center bg-forest-900 rounded-xl ring-offset-2 ring-offset-cream transition peer-checked:ring-3 peer-checked:ring-terracotta-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-forest-700 group-hover:opacity-90 text-center text-xs font-semibold text-gold-300">Ilustrada</span>
+            <span class="mt-1.5 block text-xs text-ink-soft peer-checked:font-bold peer-checked:text-terracotta-700">Sin foto</span>
+          </label>
+          @for (key of photos; track key) {
+            <label class="group block cursor-pointer">
+              <input type="radio" name="p-cover" class="peer sr-only" [value]="key" [checked]="value().coverPhoto === key" (change)="patch({ coverPhoto: key })" />
+              <img class="aspect-[4/3] w-full object-cover rounded-xl ring-offset-2 ring-offset-cream transition peer-checked:ring-3 peer-checked:ring-terracotta-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-forest-700 group-hover:opacity-90" [src]="'/fotos/' + key + '-720.webp'" alt="" loading="lazy" width="720" height="540" />
+              <span class="mt-1.5 block text-xs text-ink-soft peer-checked:font-bold peer-checked:text-terracotta-700">{{ photoInfo[key].label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
       <div class="sm:col-span-2">
         <button type="submit" class="btn-forest" [disabled]="busy()">{{ busy() ? 'Guardando…' : submitLabel() }}</button>
       </div>
@@ -75,6 +96,8 @@ export class ProfileForm {
   protected readonly municipalities = MUNICIPALITIES;
   protected readonly cuisines = CUISINES;
   protected readonly minutes = RESERVATION_MINUTES_OPTIONS;
+  protected readonly photos = COVER_PHOTOS;
+  protected readonly photoInfo = PHOTOS;
   protected readonly form = createFormErrors();
   protected readonly value = signal<RestaurantProfileInput>(EMPTY);
 
@@ -82,8 +105,8 @@ export class ProfileForm {
     effect(() => {
       const r = this.initial();
       if (r) {
-        const { name, description, municipality, address, cuisine, phone, priceLevel, reservationMinutes } = r;
-        this.value.set({ name, description, municipality, address, cuisine, phone, priceLevel, reservationMinutes });
+        const { name, description, municipality, address, cuisine, phone, priceLevel, reservationMinutes, coverPhoto } = r;
+        this.value.set({ name, description, municipality, address, cuisine, phone, priceLevel, reservationMinutes, coverPhoto });
       }
     });
   }

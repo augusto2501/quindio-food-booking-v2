@@ -1,0 +1,2 @@
+ALTER TABLE "restaurants"."restaurants" ADD COLUMN "cover_photo" text;--> statement-breakpoint
+ALTER TABLE "restaurants"."restaurants" ADD CONSTRAINT "restaurants_cover_photo_format" CHECK ("restaurants"."restaurants"."cover_photo" ~ '^[a-z0-9]+(-[a-z0-9]+)*$');

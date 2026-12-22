@@ -83,6 +83,22 @@ services:
     restart: unless-stopped
     networks: [backend, frontend]
 
+  # Datos de demostración (opcional): docker compose --profile demo run --rm seed-demo
+  seed-demo:
+    image: qfb-api:local
+    profiles: [demo]
+    command: ["node", "dist/demo/seed-demo.js"]
+    environment:
+      <<: *api-env
+      DEMO_PASSWORD_FILE: /run/secrets/demo_password
+    secrets: [db_app_password, jwt_private_key, jwt_public_key, admin_password, demo_password]
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    networks: [backend]
+
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }
     image: qfb-web:local
@@ -116,5 +132,6 @@ secrets:
   db_owner_password: { file: ./secrets/db_owner_password }
   db_app_password: { file: ./secrets/db_app_password }
   admin_password: { file: ./secrets/admin_password }
+  demo_password: { file: ./secrets/demo_password }
   jwt_private_key: { file: ./secrets/jwt_private.pem }
   jwt_public_key: { file: ./secrets/jwt_public.pem }

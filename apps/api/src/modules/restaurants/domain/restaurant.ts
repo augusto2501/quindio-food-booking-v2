@@ -1,4 +1,5 @@
 import type {
+  CoverPhoto,
   Cuisine,
   Municipality,
   OpeningPeriod,
@@ -16,6 +17,8 @@ export interface RestaurantProfile {
   phone: string;
   priceLevel: number;
   reservationMinutes: number;
+  /** Clave del catálogo de fotos curadas; null = portada ilustrada por tipo de cocina. */
+  coverPhoto: CoverPhoto | null;
 }
 
 export interface DiningTable {

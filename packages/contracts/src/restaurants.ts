@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
+  COVER_PHOTOS,
   CUISINES,
   MUNICIPALITIES,
   RESERVATION_MINUTES_OPTIONS,
   TABLE_CAPACITY_MAX,
   TABLE_CAPACITY_MIN,
+  type CoverPhoto,
   type Cuisine,
   type Municipality,
   type RestaurantStatus,
@@ -46,6 +48,7 @@ export const restaurantProfileSchema = z.object({
     .refine((v) => (RESERVATION_MINUTES_OPTIONS as readonly number[]).includes(v), {
       message: 'Duración de reserva no permitida',
     }),
+  coverPhoto: z.enum(COVER_PHOTOS, { message: 'Foto de portada no disponible' }).nullable().default(null),
 });
 export type RestaurantProfileInput = z.input<typeof restaurantProfileSchema>;
 
@@ -78,6 +81,13 @@ export interface RestaurantSummary {
   cuisine: Cuisine;
   priceLevel: number;
   maxPartySize: number;
+  coverPhoto: CoverPhoto | null;
+}
+
+/** Cuántos restaurantes publicados tiene cada municipio (solo los que tienen alguno). */
+export interface MunicipalityCount {
+  municipality: Municipality;
+  restaurants: number;
 }
 
 export interface RestaurantDetail extends RestaurantSummary {

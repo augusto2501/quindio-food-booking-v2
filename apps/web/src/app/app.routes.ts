@@ -17,6 +17,7 @@ export const routes: Routes = [
       { path: ':id', title: 'Editar restaurante | Quindío Food Booking', loadComponent: () => import('./features/owner/restaurant-editor.page').then((m) => m.RestaurantEditorPage) },
     ],
   },
+  { path: 'creditos-fotos', title: 'Créditos de fotos | Quindío Food Booking', loadComponent: () => import('./features/legal/photo-credits.page').then((m) => m.PhotoCreditsPage) },
   { path: 'privacidad', title: 'Privacidad | Quindío Food Booking', loadComponent: () => import('./features/legal/privacy.page').then((m) => m.PrivacyPage) },
   { path: '**', title: 'No encontrado | Quindío Food Booking', loadComponent: () => import('./features/legal/not-found.page').then((m) => m.NotFoundPage) },
 ];

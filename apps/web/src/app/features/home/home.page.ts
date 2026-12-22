@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { MUNICIPALITIES, type RestaurantSummary } from '@qfb/contracts';
+import { MUNICIPALITIES, type MunicipalityCount, type RestaurantSummary } from '@qfb/contracts';
 import { RestaurantsApi } from '../../core/api/restaurants.api';
 import { RestaurantCard } from '../../shared/ui/restaurant-card';
+import { PHOTOS, photoFocus, photoSrc, photoSrcSet } from '../../shared/photos';
 
-const FEATURED_MUNICIPALITIES = ['Salento', 'Filandia', 'Armenia', 'Circasia', 'Calarcá', 'Montenegro'] as const;
+/** Cuántos municipios se muestran en la franja de la portada. */
+const FEATURED_LIMIT = 6;
 
 @Component({
   selector: 'qfb-home-page',
@@ -41,15 +43,20 @@ const FEATURED_MUNICIPALITIES = ['Salento', 'Filandia', 'Armenia', 'Circasia', '
         </div>
 
         <!-- Composición en capas: tarjeta "menú" sobre bloque verde -->
-        <div class="relative hidden min-h-[30rem] lg:block" aria-hidden="true">
-          <div class="absolute inset-y-6 right-0 left-14 rounded-[2.5rem] bg-forest-900 shadow-(--shadow-float)">
-            <svg viewBox="0 0 400 500" class="h-full w-full opacity-40">
-              <g stroke="#ead199" fill="none" stroke-width="1.5">
-                @for (i of rows; track i) { <path [attr.d]="'M-20 ' + (60 + i * 46) + ' q 110 -40 220 0 t 220 0'" /> }
-              </g>
-            </svg>
-          </div>
-          <div class="absolute top-0 left-0 w-72 rotate-[-4deg] animate-rise rounded-3xl bg-cream p-7 shadow-(--shadow-float) [animation-delay:150ms]">
+        <div class="relative hidden min-h-[30rem] lg:block">
+          <figure class="absolute inset-y-6 right-0 left-14 overflow-hidden rounded-[2.5rem] bg-forest-900 shadow-(--shadow-float)">
+            <img
+              class="h-full w-full object-cover"
+              [style.object-position]="hero.focus"
+              [src]="hero.src" [srcset]="hero.srcset" sizes="(min-width: 1280px) 560px, 45vw"
+              [alt]="hero.alt" width="1600" height="1067" fetchpriority="high" decoding="async"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-forest-900/70 via-transparent to-forest-900/10"></div>
+            <figcaption class="absolute right-6 bottom-5 text-right text-xs font-semibold tracking-[0.2em] text-cream/85 uppercase">
+              Salento · Palma de cera
+            </figcaption>
+          </figure>
+          <div aria-hidden="true" class="absolute top-0 left-0 w-72 rotate-[-4deg] animate-rise rounded-3xl bg-cream p-7 shadow-(--shadow-float) [animation-delay:150ms]">
             <p class="eyebrow">Esta noche</p>
             <p class="mt-3 font-display text-2xl leading-tight text-forest-900">Trucha al ajillo y patacón con hogao</p>
             <div class="mt-6 flex items-center justify-between text-sm">
@@ -57,7 +64,7 @@ const FEATURED_MUNICIPALITIES = ['Salento', 'Filandia', 'Armenia', 'Circasia', '
               <span class="rounded-full bg-forest-50 px-3 py-1 font-semibold text-forest-700">7:30 p. m.</span>
             </div>
           </div>
-          <div class="absolute right-8 bottom-0 w-64 rotate-[3deg] animate-rise rounded-3xl bg-terracotta-600 p-6 text-cream shadow-(--shadow-float) [animation-delay:300ms]">
+          <div aria-hidden="true" class="absolute right-8 bottom-0 w-64 rotate-[3deg] animate-rise rounded-3xl bg-terracotta-600 p-6 text-cream shadow-(--shadow-float) [animation-delay:300ms]">
             <p class="text-xs font-bold tracking-[0.28em] uppercase opacity-80">Reserva confirmada</p>
             <p class="mt-2 font-display text-4xl text-cream">QFB-7K2M9P</p>
             <p class="mt-2 text-sm opacity-80">Mesa para 4 · Filandia</p>
@@ -71,12 +78,14 @@ const FEATURED_MUNICIPALITIES = ['Salento', 'Filandia', 'Armenia', 'Circasia', '
       <div class="mx-auto max-w-7xl px-5 py-14 lg:px-8">
         <h2 id="titulo-municipios" class="text-3xl">Explora por municipio</h2>
         <ul class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
-          @for (m of featured; track m; let i = $index) {
+          @for (m of featured(); track m.municipality) {
             <li>
-              <a [routerLink]="['/restaurantes']" [queryParams]="{ municipio: m }"
+              <a [routerLink]="['/restaurantes']" [queryParams]="{ municipio: m.municipality }"
                 class="group flex h-full flex-col justify-between bg-cream p-5 transition hover:bg-forest-900">
-                <span class="text-xs font-bold text-terracotta-600 group-hover:text-gold-300">0{{ i + 1 }}</span>
-                <span class="mt-8 font-display text-2xl text-forest-900 group-hover:text-cream">{{ m }}</span>
+                <span class="text-xs font-bold text-terracotta-600 group-hover:text-gold-300">
+                  {{ m.restaurants }} {{ m.restaurants === 1 ? 'restaurante' : 'restaurantes' }}
+                </span>
+                <span class="mt-8 font-display text-2xl text-forest-900 group-hover:text-cream">{{ m.municipality }}</span>
               </a>
             </li>
           }
@@ -126,8 +135,8 @@ export class HomePage {
   private readonly router = inject(Router);
 
   protected readonly municipalities = MUNICIPALITIES;
-  protected readonly featured = FEATURED_MUNICIPALITIES;
-  protected readonly rows = Array.from({ length: 10 }, (_, i) => i);
+  protected readonly featured = signal<MunicipalityCount[]>([]);
+  protected readonly hero = { src: photoSrc('valle-cocora'), srcset: photoSrcSet('valle-cocora'), alt: PHOTOS['valle-cocora'].alt, focus: photoFocus('valle-cocora') };
   protected readonly municipality = signal('');
   protected readonly restaurants = signal<RestaurantSummary[]>([]);
   protected readonly loaded = signal(false);
@@ -138,6 +147,10 @@ export class HomePage {
   ];
 
   constructor() {
+    this.api
+      .municipalities()
+      .then((list) => this.featured.set(list.slice(0, FEATURED_LIMIT)))
+      .catch(() => undefined);
     this.api
       .search({ page: 1, pageSize: 6 })
       .then((page) => this.restaurants.set(page.items))

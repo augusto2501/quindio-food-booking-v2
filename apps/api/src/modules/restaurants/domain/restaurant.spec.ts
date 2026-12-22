@@ -12,6 +12,7 @@ const profile: RestaurantProfile = {
   phone: '3105551234',
   priceLevel: 2,
   reservationMinutes: 90,
+  coverPhoto: null,
 };
 const owner = { id: 'owner-1', role: 'RESTAURANT_OWNER' as const };
 const draft = () => Restaurant.create({ id: 'r1', ownerId: owner.id, slug: 'fonda-del-cafetal-salento', profile, now });

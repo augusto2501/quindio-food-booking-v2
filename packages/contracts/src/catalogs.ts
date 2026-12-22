@@ -37,6 +37,81 @@ export const CUISINES = [
 ] as const;
 export type Cuisine = (typeof CUISINES)[number];
 
+/**
+ * Fotos de portada curadas (licencias libres, servidas por la propia web).
+ * El restaurante elige una de esta lista: no se suben archivos, así no hay
+ * riesgo de contenido malicioso ni de imágenes de terceros sin licencia.
+ * Créditos y textos alternativos: apps/web/src/app/shared/photos.ts.
+ */
+export const COVER_PHOTOS = [
+  'bandeja-paisa',
+  'trucha-almendras',
+  'granos-cafe',
+  'finca-cafetera',
+  'fachada-filandia',
+  'calle-filandia',
+  'arepas',
+  'taza-cafe',
+  'parrilla',
+  'pizza',
+  'bowl-vegetariano',
+  'postre',
+] as const;
+export type CoverPhoto = (typeof COVER_PHOTOS)[number];
+
+/** Secciones de la carta, en el orden en que se muestran. */
+export const MENU_CATEGORIES = ['Entradas', 'Platos fuertes', 'Postres', 'Bebidas'] as const;
+export type MenuCategory = (typeof MENU_CATEGORIES)[number];
+
+/** Precios de la carta en pesos colombianos, sin decimales y redondeados a centenas. */
+export const MENU_PRICE_MIN = 1000;
+export const MENU_PRICE_MAX = 1_000_000;
+/** Una carta extensa tiene unos 60 platos; el límite evita abusos de almacenamiento. */
+export const MENU_MAX_ITEMS = 80;
+
+/**
+ * Fotos curadas para los platos (mismo criterio que las portadas: licencias
+ * libres, servidas por la propia web). Incluye las de portada.
+ */
+export const DISH_PHOTOS = [
+  'bandeja-paisa',
+  'trucha-almendras',
+  'arepas',
+  'taza-cafe',
+  'parrilla',
+  'pizza',
+  'bowl-vegetariano',
+  'postre',
+  'sancocho',
+  'arroz-con-leche',
+  'chocolate-santafereno',
+  'tinto',
+  'ceviche',
+  'lasagna',
+  'pasta',
+  'costillas',
+  'hamburguesa-vegetal',
+  'ensalada',
+  'limonada-coco',
+  'jugo-mora',
+  'bandeja-sencilla',
+  'trucha-arepa',
+  'arepa-queso',
+  'latte',
+  'churrasco',
+  'pizza-horno',
+  'tostada-aguacate',
+] as const;
+export type DishPhoto = (typeof DISH_PHOTOS)[number];
+
+/** Qué significa cada nivel de precio: gasto aproximado por persona, en pesos colombianos. */
+export const PRICE_LEVEL_RANGES: Record<1 | 2 | 3 | 4, string> = {
+  1: 'Menos de $25.000 por persona',
+  2: '$25.000 a $50.000 por persona',
+  3: '$50.000 a $90.000 por persona',
+  4: 'Más de $90.000 por persona',
+};
+
 export const RESTAURANT_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
 export type RestaurantStatus = (typeof RESTAURANT_STATUSES)[number];
 

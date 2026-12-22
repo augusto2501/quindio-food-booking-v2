@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import {
   restaurantSearchSchema,
+  type MunicipalityCount,
   type Page,
   type RestaurantDetail,
   type RestaurantSearch,
@@ -21,6 +22,12 @@ export class RestaurantsController {
   @Get()
   search(@Query({ schema: restaurantSearchSchema }) query: RestaurantSearch): Promise<Page<RestaurantSummary>> {
     return this.catalog.search(query);
+  }
+
+  /** Antes de ':slug': si no, 'municipalities' se tomaría como el slug de un restaurante. */
+  @Get('municipalities')
+  municipalities(): Promise<MunicipalityCount[]> {
+    return this.catalog.municipalities();
   }
 
   @Get(':slug')

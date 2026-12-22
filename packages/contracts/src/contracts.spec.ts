@@ -5,6 +5,7 @@ import {
   openingHoursSchema,
   passwordSchema,
   registerSchema,
+  restaurantProfileSchema,
 } from './index.js';
 
 describe('contratos compartidos', () => {
@@ -55,5 +56,28 @@ describe('contratos compartidos', () => {
         { weekday: 1, opens: '18:00', closes: '22:00' },
       ]).success,
     ).toBe(false);
+  });
+
+  describe('foto de portada del restaurante', () => {
+    const profile = {
+      name: 'Fonda del Cafetal',
+      description: 'Cocina típica quindiana con ingredientes de fincas vecinas y vista al valle.',
+      municipality: 'Salento',
+      address: 'Calle Real # 4-20',
+      cuisine: 'Típica paisa',
+      phone: '3105551234',
+      priceLevel: 2,
+      reservationMinutes: 90,
+    };
+
+    it('si no se envía, queda en null (portada ilustrada)', () => {
+      expect(restaurantProfileSchema.parse(profile).coverPhoto).toBeNull();
+    });
+
+    it('acepta solo fotos del catálogo curado', () => {
+      expect(restaurantProfileSchema.parse({ ...profile, coverPhoto: 'bandeja-paisa' }).coverPhoto).toBe('bandeja-paisa');
+      expect(restaurantProfileSchema.safeParse({ ...profile, coverPhoto: '../../etc/passwd' }).success).toBe(false);
+      expect(restaurantProfileSchema.safeParse({ ...profile, coverPhoto: 'https://otro-sitio.co/foto.jpg' }).success).toBe(false);
+    });
   });
 });

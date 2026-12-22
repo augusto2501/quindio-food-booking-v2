@@ -4,9 +4,10 @@ import { RouterLink } from '@angular/router';
 import type { RestaurantDetail } from '@qfb/contracts';
 import { toApiError } from '../../core/api/api-error';
 import { RestaurantsApi } from '../../core/api/restaurants.api';
-import { formatTime, priceSymbols, weekdayName } from '../../shared/format';
+import { formatTime, priceRange, priceSymbols, weekdayName } from '../../shared/format';
 import { RestaurantCover } from '../../shared/ui/restaurant-cover';
 import { Spinner } from '../../shared/ui/spinner';
+import { RestaurantMenu } from './restaurant-menu';
 import { BookingPanel } from './booking-panel';
 
 /** Lunes primero, como se lee un horario en Colombia. */
@@ -15,12 +16,12 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 @Component({
   selector: 'qfb-restaurant-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RestaurantCover, BookingPanel, Spinner],
+  imports: [RouterLink, RestaurantCover, BookingPanel, Spinner, RestaurantMenu],
   template: `
     @if (restaurant(); as r) {
       <article>
         <header class="relative">
-          <qfb-restaurant-cover class="h-[22rem] lg:h-[28rem]" [name]="r.name" [cuisine]="r.cuisine" [municipality]="r.municipality" [showText]="false" />
+          <qfb-restaurant-cover class="h-[22rem] lg:h-[28rem]" [name]="r.name" [cuisine]="r.cuisine" [municipality]="r.municipality" [showText]="false" [photo]="r.coverPhoto" [priority]="true" sizes="100vw" />
           <div class="absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-900/20 to-transparent"></div>
           <div class="absolute inset-x-0 bottom-0">
             <div class="mx-auto max-w-7xl px-5 pb-10 lg:px-8">
@@ -44,8 +45,10 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
             <dl class="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3">
               <div class="bg-cream p-5"><dt class="field-label">Dirección</dt><dd class="font-semibold">{{ r.address }}</dd></div>
               <div class="bg-cream p-5"><dt class="field-label">Teléfono</dt><dd class="font-semibold"><a class="hover:text-terracotta-700" [href]="'tel:+57' + r.phone">{{ r.phone }}</a></dd></div>
-              <div class="bg-cream p-5"><dt class="field-label">Precio</dt><dd class="font-semibold tracking-widest text-forest-700">{{ price(r.priceLevel) }}<span class="text-line">{{ price(4 - r.priceLevel) }}</span></dd></div>
+              <div class="bg-cream p-5"><dt class="field-label">Precio</dt><dd><span class="font-semibold tracking-widest text-forest-700">{{ price(r.priceLevel) }}<span class="text-line">{{ price(4 - r.priceLevel) }}</span></span><span class="mt-1 block text-sm text-ink-soft">{{ range(r.priceLevel) }}</span></dd></div>
             </dl>
+
+            <qfb-restaurant-menu [slug]="r.slug" />
 
             <section aria-labelledby="titulo-horario">
               <h2 id="titulo-horario" class="text-3xl">Horario</h2>
@@ -86,6 +89,7 @@ export class RestaurantDetailPage {
   protected readonly error = signal<string | null>(null);
   protected readonly status = signal(0);
   protected readonly price = priceSymbols;
+  protected readonly range = priceRange;
   protected readonly time = formatTime;
 
   protected readonly week = computed(() => {

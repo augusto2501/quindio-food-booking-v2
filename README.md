@@ -14,7 +14,8 @@ Reservas de mesa en restaurantes de los 12 municipios del Quindío. Es la nueva 
 ## Qué hace
 
 - **Clientes**: buscan restaurantes por municipio y cocina, ven horarios con mesa realmente libre, reservan con confirmación inmediata y cancelan hasta 2 horas antes.
-- **Restaurantes**: crean su perfil, definen horario y mesas, publican, ven la agenda del día y marcan quién llegó.
+- **Restaurantes**: crean su perfil con foto de portada, publican su **carta** (entradas, platos fuertes, postres y bebidas, con foto y precio en pesos), definen horario y mesas, publican, ven la agenda del día y marcan quién llegó.
+- **Precios claros**: cada restaurante muestra su rango por persona (de `$` = menos de $25.000 a `$$$$` = más de $90.000) y cada plato su precio en COP.
 - **Correos**: bienvenida, confirmación y cancelación.
 
 ## Arranque rápido (Docker)
@@ -30,7 +31,19 @@ docker compose up -d --build     # postgres → migraciones → api → web
 - Correos (Mailpit): http://localhost:8026
 - Administrador inicial: `ADMIN_EMAIL` de `.env`, contraseña en `secrets/admin_password`.
 
-Prueba de punta a punta (43 verificaciones: CSP, JWT, roles, carrera por la misma mesa, rotación de sesión…):
+### Datos de demostración
+
+Diez restaurantes inventados pero verosímiles (Filandia, Salento, Circasia, Quimbaya, Armenia, Calarcá y Montenegro), con carta, horario, mesas y fotos reales con licencia libre:
+
+```bash
+docker compose --profile demo run --rm seed-demo   # idempotente: se puede repetir
+```
+
+- Usuarios `<nombre>@demo.quindiofoodbooking.co` (cliente: `cliente@…`; dueños: `gloria.restrepo@…`, `andres.giraldo@…`, `mariana.ocampo@…`, `juanpablo.arango@…`, `luisa.quintero@…`).
+- Contraseña común en `secrets/demo_password` (la crea `generate-env.sh`).
+- Fotos: Wikimedia Commons (CC0, CC BY y CC BY-SA), servidas desde el propio sitio; autor y licencia en `/creditos-fotos`.
+
+Prueba de punta a punta (49 verificaciones: CSP, JWT, roles, carrera por la misma mesa, rotación de sesión…):
 
 ```bash
 ./scripts/smoke.sh

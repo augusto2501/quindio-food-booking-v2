@@ -15,6 +15,20 @@
       "when": 1797896208430,
       "tag": "0001_reservations_no_overlap",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797903824695,
+      "tag": "0002_restaurant_cover_photo",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797905445780,
+      "tag": "0003_restaurant_menu",
+      "breakpoints": true
     }
   ]
 }

@@ -8,13 +8,15 @@ import { Spinner } from '../../shared/ui/spinner';
 import { DayReservations } from './day-reservations';
 import { OpeningHoursEditor } from './opening-hours-editor';
 import { ProfileForm } from './profile-form';
+import { MenuEditor } from './menu-editor';
 import { TablesEditor, type TableChange } from './tables-editor';
 
-type Tab = 'agenda' | 'perfil' | 'horario' | 'mesas';
+type Tab = 'agenda' | 'perfil' | 'carta' | 'horario' | 'mesas';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'agenda', label: 'Reservas' },
   { id: 'perfil', label: 'Perfil' },
+  { id: 'carta', label: 'Carta' },
   { id: 'horario', label: 'Horario' },
   { id: 'mesas', label: 'Mesas' },
 ];
@@ -22,7 +24,7 @@ const TABS: { id: Tab; label: string }[] = [
 @Component({
   selector: 'qfb-restaurant-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Spinner, ProfileForm, OpeningHoursEditor, TablesEditor, DayReservations],
+  imports: [RouterLink, Spinner, ProfileForm, MenuEditor, OpeningHoursEditor, TablesEditor, DayReservations],
   template: `
     @if (restaurant(); as r) {
       <section class="mx-auto max-w-6xl px-5 py-14 lg:px-8">
@@ -56,6 +58,7 @@ const TABS: { id: Tab; label: string }[] = [
           @switch (tab()) {
             @case ('agenda') { <qfb-day-reservations [restaurantId]="r.id" /> }
             @case ('perfil') { <qfb-profile-form [initial]="r" [busy]="busy()" (save)="saveProfile($event)" /> }
+            @case ('carta') { <qfb-menu-editor [restaurantId]="r.id" /> }
             @case ('horario') { <qfb-opening-hours-editor [initial]="r.openingHours" [busy]="busy()" (save)="saveHours($event)" /> }
             @case ('mesas') { <qfb-tables-editor [tables]="r.tables" [busy]="busy()" (change)="saveTable($event)" /> }
           }

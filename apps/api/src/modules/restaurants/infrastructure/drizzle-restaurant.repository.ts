@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { OpeningPeriod, Page, RestaurantSearch } from '@qfb/contracts';
-import { and, asc, count, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
+import type { MunicipalityCount, OpeningPeriod, Page, RestaurantSearch } from '@qfb/contracts';
+import { and, asc, count, desc, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
 import { conflict } from '../../../shared/domain/domain-error.js';
 import { TransactionContext } from '../../../shared/database/transaction-context.js';
 import { RestaurantRepository } from '../domain/ports.js';
@@ -70,6 +70,16 @@ export class DrizzleRestaurantRepository extends RestaurantRepository {
       pageSize: query.pageSize,
       total: totals[0]?.total ?? 0,
     };
+  }
+
+  async countPublishedByMunicipality(): Promise<MunicipalityCount[]> {
+    const restaurantCount = count();
+    return this.tx.db
+      .select({ municipality: restaurants.municipality, restaurants: restaurantCount })
+      .from(restaurants)
+      .where(eq(restaurants.status, 'PUBLISHED'))
+      .groupBy(restaurants.municipality)
+      .orderBy(desc(restaurantCount), asc(restaurants.municipality));
   }
 
   async slugExists(slug: string): Promise<boolean> {

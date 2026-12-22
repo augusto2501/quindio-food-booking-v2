@@ -13,13 +13,14 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { CUISINES, MUNICIPALITIES } from '@qfb/contracts';
+import { CUISINES, MENU_CATEGORIES, MUNICIPALITIES, type CoverPhoto, type DishPhoto } from '@qfb/contracts';
 
 export const restaurantsSchema = pgSchema('restaurants');
 
 export const restaurantStatusEnum = restaurantsSchema.enum('restaurant_status', ['DRAFT', 'PUBLISHED']);
 export const municipalityEnum = restaurantsSchema.enum('municipality', MUNICIPALITIES);
 export const cuisineEnum = restaurantsSchema.enum('cuisine', CUISINES);
+export const menuCategoryEnum = restaurantsSchema.enum('menu_category', MENU_CATEGORIES);
 
 /**
  * `owner_id` es el id del usuario en identity, sin llave foránea entre
@@ -41,6 +42,8 @@ export const restaurants = restaurantsSchema.table(
     phone: text('phone').notNull(),
     priceLevel: smallint('price_level').notNull(),
     reservationMinutes: smallint('reservation_minutes').notNull(),
+    /** La lista válida la impone la aplicación (Zod); la base garantiza el formato de la clave. */
+    coverPhoto: text('cover_photo').$type<CoverPhoto>(),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
@@ -55,6 +58,7 @@ export const restaurants = restaurantsSchema.table(
     check('restaurants_phone_format', sql`${t.phone} ~ '^3[0-9]{9}$'`),
     check('restaurants_description_length', sql`char_length(${t.description}) between 40 and 1200`),
     check('restaurants_version', sql`${t.version} >= 1`),
+    check('restaurants_cover_photo_format', sql`${t.coverPhoto} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
   ],
 );
 
@@ -89,5 +93,34 @@ export const openingHours = restaurantsSchema.table(
     primaryKey({ columns: [t.restaurantId, t.weekday] }),
     check('opening_hours_weekday', sql`${t.weekday} between 0 and 6`),
     check('opening_hours_order', sql`${t.closes} > ${t.opens}`),
+  ],
+);
+
+/** Carta: un plato por fila. Se borra con el restaurante (cascada dentro del mismo módulo). */
+export const menuItems = restaurantsSchema.table(
+  'menu_items',
+  {
+    id: uuid('id').primaryKey(),
+    restaurantId: uuid('restaurant_id')
+      .notNull()
+      .references(() => restaurants.id, { onDelete: 'cascade' }),
+    category: menuCategoryEnum('category').notNull(),
+    name: text('name').notNull(),
+    description: text('description').notNull().default(''),
+    priceCop: integer('price_cop').notNull(),
+    photo: text('photo').$type<DishPhoto>(),
+    available: boolean('available').notNull().default(true),
+    position: integer('position').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    uniqueIndex('menu_items_name_unique').on(t.restaurantId, sql`lower(${t.name})`),
+    index('menu_items_order_idx').on(t.restaurantId, t.category, t.position),
+    check('menu_items_price', sql`${t.priceCop} between 1000 and 1000000 and ${t.priceCop} % 100 = 0`),
+    check('menu_items_name_length', sql`char_length(${t.name}) between 3 and 80`),
+    check('menu_items_description_length', sql`char_length(${t.description}) <= 240`),
+    check('menu_items_photo_format', sql`${t.photo} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check('menu_items_position', sql`${t.position} >= 0`),
   ],
 );

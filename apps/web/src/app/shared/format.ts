@@ -1,4 +1,4 @@
-import { RESTAURANT_TIME_ZONE, WEEKDAYS } from '@qfb/contracts';
+import { PRICE_LEVEL_RANGES, RESTAURANT_TIME_ZONE, WEEKDAYS } from '@qfb/contracts';
 
 const dateTime = new Intl.DateTimeFormat('es-CO', {
   weekday: 'long',
@@ -21,6 +21,13 @@ export const formatDay = (date: string) =>
   dayLabel.format(new Date(`${date}T12:00:00-05:00`)).replace(/[.,]/g, '').replace(/ de /g, ' ');
 export const weekdayName = (weekday: number) => WEEKDAYS[weekday] ?? '';
 export const priceSymbols = (level: number) => '$'.repeat(level);
+
+/** Rango de gasto por persona del nivel de precio (1 a 4). */
+export const priceRange = (level: number): string => PRICE_LEVEL_RANGES[level as 1 | 2 | 3 | 4] ?? '';
+
+/** Precio en pesos colombianos sin decimales: 38000 → "$38.000". */
+const copFormatter = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+export const formatCop = (value: number): string => copFormatter.format(value).replace(/\s/g, '');
 
 /** Hoy en Colombia como AAAA-MM-DD, más `offsetDays`. */
 export function localDate(offsetDays = 0): string {
