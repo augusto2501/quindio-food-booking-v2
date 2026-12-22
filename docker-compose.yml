@@ -1,0 +1,120 @@
+# Quindío Food Booking en Docker.
+# Primera vez:  ./scripts/generate-env.sh
+# Arrancar:     docker compose up -d --build   →  web en http://localhost:8080
+# Correos:      http://localhost:8026 (Mailpit)
+name: quindio-food-booking
+
+x-api-env: &api-env
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  WEB_ORIGIN: ${WEB_ORIGIN}
+  # nginx está delante: 1 salto de proxy de confianza para leer la IP real.
+  TRUST_PROXY_HOPS: "1"
+  DATABASE_URL: postgres://${DATABASE_APP_ROLE}@postgres:5432/${POSTGRES_DB}
+  DATABASE_PASSWORD_FILE: /run/secrets/db_app_password
+  JWT_PRIVATE_KEY_FILE: /run/secrets/jwt_private_key
+  JWT_PUBLIC_KEY_FILE: /run/secrets/jwt_public_key
+  JWT_KEY_ID: ${JWT_KEY_ID}
+  JWT_ISSUER: ${JWT_ISSUER}
+  JWT_AUDIENCE: ${JWT_AUDIENCE}
+  ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS}
+  REFRESH_TOKEN_IDLE_DAYS: ${REFRESH_TOKEN_IDLE_DAYS}
+  REFRESH_TOKEN_ABSOLUTE_DAYS: ${REFRESH_TOKEN_ABSOLUTE_DAYS}
+  COOKIE_SECURE: ${COOKIE_SECURE}
+  ADMIN_EMAIL: ${ADMIN_EMAIL}
+  ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+  SMTP_HOST: ${SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT}
+  SMTP_STARTTLS: ${SMTP_STARTTLS}
+  MAIL_FROM: ${MAIL_FROM}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_superuser_password
+      DATABASE_OWNER_ROLE: ${DATABASE_OWNER_ROLE}
+      DATABASE_APP_ROLE: ${DATABASE_APP_ROLE}
+      TZ: UTC
+    secrets: [postgres_superuser_password, db_owner_password, db_app_password]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [backend]
+
+  # Corre las migraciones con el usuario dueño y termina.
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    image: qfb-api:local
+    command: ["node", "dist/shared/database/migrate.js"]
+    environment:
+      DATABASE_MIGRATOR_URL: postgres://${DATABASE_OWNER_ROLE}@postgres:5432/${POSTGRES_DB}
+      DATABASE_MIGRATOR_PASSWORD_FILE: /run/secrets/db_owner_password
+      DATABASE_APP_ROLE: ${DATABASE_APP_ROLE}
+    secrets: [db_owner_password]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    networks: [backend]
+
+  api:
+    image: qfb-api:local
+    environment: *api-env
+    secrets: [db_app_password, jwt_private_key, jwt_public_key, admin_password]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_started }
+    # Endurecimiento: sin capacidades de Linux, disco de solo lectura y usuario sin privilegios.
+    # En servidores que lo soporten, agrega también security_opt: ["no-new-privileges:true"]
+    # (en este equipo, kernel 7.0 + AppArmor, esa opción impide ejecutar cualquier proceso).
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    restart: unless-stopped
+    networks: [backend, frontend]
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    image: qfb-web:local
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${WEB_PORT}:8080"
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    cap_drop: [ALL]
+    restart: unless-stopped
+    networks: [frontend]
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT}:8025"
+    restart: unless-stopped
+    networks: [backend]
+
+# La base solo es alcanzable desde la red interna "backend"; la web no la ve.
+networks:
+  backend:
+  frontend:
+
+volumes:
+  postgres-data:
+
+secrets:
+  postgres_superuser_password: { file: ./secrets/postgres_superuser_password }
+  db_owner_password: { file: ./secrets/db_owner_password }
+  db_app_password: { file: ./secrets/db_app_password }
+  admin_password: { file: ./secrets/admin_password }
+  jwt_private_key: { file: ./secrets/jwt_private.pem }
+  jwt_public_key: { file: ./secrets/jwt_public.pem }

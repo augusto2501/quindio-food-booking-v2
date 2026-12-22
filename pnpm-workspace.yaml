@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Paquetes con scripts de instalación: pnpm exige decidir explícitamente.
+allowBuilds:
+  # Binarios nativos que sí hacen falta.
+  "@node-rs/argon2": true
+  "@tailwindcss/oxide": true
+  # Solo los usan herramientas de desarrollo que ya traen binarios precompilados.
+  esbuild: false
+  "@parcel/watcher": false
+  lmdb: false
+  msgpackr-extract: false
+  "@scarf/scarf": false
