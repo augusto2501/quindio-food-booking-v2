@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RestaurantSummary } from '@qfb/contracts';
-import { priceRange, priceSymbols } from '../format';
+import { priceRange, priceRangeShort } from '../format';
 import { RestaurantCover } from './restaurant-cover';
 import { Stars } from './stars';
 
@@ -36,10 +36,11 @@ import { Stars } from './stars';
           }
         </div>
         <h3 class="text-2xl leading-tight group-hover:text-terracotta-700">{{ restaurant().name }}</h3>
-        <div class="flex items-center justify-between pt-1 text-sm text-ink-soft">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-1 text-sm text-ink-soft">
           <span>{{ restaurant().municipality }}, Quindío</span>
-          <span class="font-semibold tracking-widest text-forest-700" [attr.aria-label]="range(restaurant().priceLevel)" [attr.title]="range(restaurant().priceLevel)">
-            {{ price(restaurant().priceLevel) }}<span class="text-line">{{ price(4 - restaurant().priceLevel) }}</span>
+          <span class="whitespace-nowrap tabular-nums" [attr.aria-label]="range(restaurant().priceLevel)">
+            <span class="font-semibold text-forest-900">{{ shortRange(restaurant().priceLevel) }}</span>
+            <span class="text-xs"> por persona</span>
           </span>
         </div>
       </div>
@@ -48,7 +49,7 @@ import { Stars } from './stars';
 })
 export class RestaurantCard {
   readonly restaurant = input.required<RestaurantSummary>();
-  protected readonly price = priceSymbols;
+  protected readonly shortRange = priceRangeShort;
   protected readonly range = priceRange;
   protected readonly decimal = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatTime, priceSymbols } from './format';
+import { formatTime, priceRangeShort, priceSymbols } from './format';
 
 describe('formatos', () => {
   it.each([
@@ -14,5 +14,16 @@ describe('formatos', () => {
 
   it('nivel de precio', () => {
     expect(priceSymbols(3)).toBe('$$$');
+  });
+});
+
+describe('priceRangeShort', () => {
+  it.each([
+    [1, 'Hasta $25.000'],
+    [2, '$25.000 – 50.000'],
+    [4, 'Desde $90.000'],
+    [9, ''],
+  ])('nivel %s → %s', (level, expected) => {
+    expect(priceRangeShort(level)).toBe(expected);
   });
 });

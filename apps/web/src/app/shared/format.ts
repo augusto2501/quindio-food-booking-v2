@@ -25,6 +25,15 @@ export const priceSymbols = (level: number) => '$'.repeat(level);
 /** Rango de gasto por persona del nivel de precio (1 a 4). */
 export const priceRange = (level: number): string => PRICE_LEVEL_RANGES[level as 1 | 2 | 3 | 4] ?? '';
 
+/** Rango corto para espacios reducidos (tarjetas): "$25.000 – 50.000". */
+const PRICE_LEVEL_SHORT: Record<1 | 2 | 3 | 4, string> = {
+  1: 'Hasta $25.000',
+  2: '$25.000 – 50.000',
+  3: '$50.000 – 90.000',
+  4: 'Desde $90.000',
+};
+export const priceRangeShort = (level: number): string => PRICE_LEVEL_SHORT[level as 1 | 2 | 3 | 4] ?? '';
+
 /** Precio en pesos colombianos sin decimales: 38000 → "$38.000". */
 const copFormatter = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 export const formatCop = (value: number): string => copFormatter.format(value).replace(/\s/g, '');
