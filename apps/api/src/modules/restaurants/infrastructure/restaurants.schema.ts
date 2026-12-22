@@ -45,6 +45,12 @@ export const restaurants = restaurantsSchema.table(
     /** La lista válida la impone la aplicación (Zod); la base garantiza el formato de la clave. */
     coverPhoto: text('cover_photo').$type<CoverPhoto>(),
     version: integer('version').notNull().default(1),
+    /**
+     * Proyección de las reseñas (módulo reviews): suma y cantidad de estrellas.
+     * Se ajustan con incrementos atómicos, nunca con el UPDATE del agregado.
+     */
+    ratingSum: integer('rating_sum').notNull().default(0),
+    ratingCount: integer('rating_count').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
@@ -58,6 +64,7 @@ export const restaurants = restaurantsSchema.table(
     check('restaurants_phone_format', sql`${t.phone} ~ '^3[0-9]{9}$'`),
     check('restaurants_description_length', sql`char_length(${t.description}) between 40 and 1200`),
     check('restaurants_version', sql`${t.version} >= 1`),
+    check('restaurants_rating', sql`${t.ratingCount} >= 0 and ${t.ratingSum} between ${t.ratingCount} and 5 * ${t.ratingCount}`),
     check('restaurants_cover_photo_format', sql`${t.coverPhoto} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
   ],
 );

@@ -8,6 +8,7 @@ import { PHOTOS } from '../../shared/photos';
 @Component({
   selector: 'qfb-restaurant-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   template: `
     @if (groups().length) {
       <section aria-labelledby="titulo-carta">

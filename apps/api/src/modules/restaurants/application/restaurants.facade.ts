@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { OpeningPeriod, Role } from '@qfb/contracts';
+import type { Municipality, OpeningPeriod, Role } from '@qfb/contracts';
 import { RestaurantRepository } from '../domain/ports.js';
+import type { Restaurant } from '../domain/restaurant.js';
 
 /** Lo que el módulo de reservas necesita saber de un restaurante para reservar. */
 export interface BookingProfile {
@@ -11,6 +12,16 @@ export interface BookingProfile {
   reservationMinutes: number;
   openingHours: readonly OpeningPeriod[];
   tables: readonly { id: string; label: string; capacity: number; active: boolean }[];
+}
+
+/** Lo que otros módulos muestran del restaurante que organiza algo (experiencias, reseñas). */
+export interface RestaurantCard {
+  id: string;
+  slug: string;
+  name: string;
+  municipality: Municipality;
+  ownerId: string;
+  isPublished: boolean;
 }
 
 /** API pública del módulo restaurants para los demás módulos. */
@@ -38,4 +49,35 @@ export class RestaurantsFacade {
     const r = await this.restaurants.findById(restaurantId);
     return r !== null && actor.role === 'RESTAURANT_OWNER' && r.ownerId === actor.id;
   }
+
+  async findCard(restaurantId: string): Promise<RestaurantCard | null> {
+    const r = await this.restaurants.findById(restaurantId);
+    return r ? toCard(r) : null;
+  }
+
+  async findPublishedCardBySlug(slug: string): Promise<RestaurantCard | null> {
+    const r = await this.restaurants.findPublishedBySlug(slug);
+    return r ? toCard(r) : null;
+  }
+
+  async findCards(ids: readonly string[]): Promise<Map<string, RestaurantCard>> {
+    const found = await this.restaurants.findByIds([...new Set(ids)]);
+    return new Map(found.map((r) => [r.id, toCard(r)]));
+  }
+
+  /** Lo usa el módulo reviews dentro de su transacción: suma o resta estrellas al promedio. */
+  adjustRating(restaurantId: string, deltaSum: number, deltaCount: number): Promise<void> {
+    return this.restaurants.adjustRating(restaurantId, deltaSum, deltaCount);
+  }
+}
+
+function toCard(r: Restaurant): RestaurantCard {
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.profile.name,
+    municipality: r.profile.municipality,
+    ownerId: r.ownerId,
+    isPublished: r.isPublished,
+  };
 }

@@ -11,6 +11,7 @@ export function toSummary(r: Restaurant): RestaurantSummary {
     priceLevel: r.profile.priceLevel,
     maxPartySize: r.maxPartySize,
     coverPhoto: r.profile.coverPhoto,
+    rating: r.rating,
   };
 }
 

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { CreateReservationInput, OwnerReservationView, ReservationView } from '@qfb/contracts';
+import type { CreateReservationInput, OwnerReservationView, ReservationView, RestaurantStats } from '@qfb/contracts';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -22,6 +22,11 @@ export class ReservationsApi {
   restaurantDay(restaurantId: string, date: string): Promise<OwnerReservationView[]> {
     return firstValueFrom(
       this.http.get<OwnerReservationView[]>(`/api/owner/restaurants/${restaurantId}/reservations`, { params: { date } }),
+    );
+  }
+  stats(restaurantId: string, days: number): Promise<RestaurantStats> {
+    return firstValueFrom(
+      this.http.get<RestaurantStats>(`/api/owner/restaurants/${restaurantId}/stats`, { params: { days } }),
     );
   }
 }

@@ -343,3 +343,7 @@ export const LICENSE_URLS: Record<Photo['license'], string> = {
 export const photoFocus = (key: PhotoKey): string => PHOTOS[key].focus ?? '50% 50%';
 export const photoSrc = (key: PhotoKey): string => `/fotos/${key}.webp`;
 export const photoSrcSet = (key: PhotoKey): string => `/fotos/${key}-720.webp 720w, /fotos/${key}.webp 1600w`;
+
+/** Valida una clave que llega de la API (p. ej. la foto de una experiencia) contra el catálogo. */
+export const asPhotoKey = (value: string | null | undefined): PhotoKey | null =>
+  value && Object.hasOwn(PHOTOS, value) ? (value as PhotoKey) : null;

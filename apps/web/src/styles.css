@@ -3,43 +3,46 @@
 @import '@fontsource-variable/manrope';
 
 /*
- * Sistema de diseño "Editorial cafetero".
- * Papel cálido, verde de cafetal, terracota de los balcones de Salento y un
- * dorado de acento. Fraunces (títulos) + Manrope (interfaz).
+ * Sistema de diseño "Editorial cafetero", versión de lujo sobrio.
+ * Papel marfil, verde de cafetal casi negro, barro cocido de los balcones de
+ * Salento y latón envejecido como único acento metálico.
+ * Fraunces (títulos) + Manrope (interfaz).
  */
 @theme {
   --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
 
-  --color-paper: #f6f0e6;
-  --color-paper-deep: #ede3d3;
-  --color-cream: #fffaf2;
-  --color-ink: #231a13;
-  --color-ink-soft: #5b4d40;
-  --color-line: #e2d5bf;
+  --color-paper: #f4eee3;
+  --color-paper-deep: #e8dfce;
+  --color-cream: #fcf9f3;
+  --color-ink: #1d1712;
+  --color-ink-soft: #5a4e43;
+  --color-line: #e0d4bd;
 
-  --color-forest-50: #eef3ef;
-  --color-forest-100: #d6e3d9;
-  --color-forest-500: #3f6b55;
-  --color-forest-700: #264536;
-  --color-forest-900: #16281f;
+  --color-forest-50: #edf1ec;
+  --color-forest-100: #d2ded4;
+  --color-forest-500: #3a604e;
+  --color-forest-700: #1f3a2e;
+  --color-forest-900: #0f1e18;
 
-  --color-terracotta-50: #fbefe8;
-  --color-terracotta-100: #f4d6c6;
-  --color-terracotta-500: #c2643a;
-  --color-terracotta-600: #a9512b;
-  --color-terracotta-700: #8a4023;
+  --color-terracotta-50: #f8eee7;
+  --color-terracotta-100: #eed6c7;
+  --color-terracotta-500: #b0633f;
+  --color-terracotta-600: #974e2e;
+  --color-terracotta-700: #793d23;
 
-  --color-gold-300: #ead199;
-  --color-gold-500: #c9962f;
+  --color-gold-300: #e2cb94;
+  --color-gold-500: #b58a3e;
+  /* Latón legible como texto (contraste ≥ 4,5:1 sobre papel y crema). */
+  --color-gold-700: #7a5920;
 
   --color-success: #2f6b4a;
   --color-danger: #a3342a;
   --color-warning: #9a6a12;
 
   --radius-card: 1.25rem;
-  --shadow-lift: 0 1px 0 rgb(35 26 19 / 0.04), 0 18px 40px -22px rgb(35 26 19 / 0.35);
-  --shadow-float: 0 30px 60px -30px rgb(22 40 31 / 0.45);
+  --shadow-lift: 0 1px 0 rgb(29 23 18 / 0.04), 0 1px 2px rgb(29 23 18 / 0.04), 0 22px 44px -26px rgb(29 23 18 / 0.32);
+  --shadow-float: 0 2px 6px rgb(15 30 24 / 0.06), 0 32px 64px -30px rgb(15 30 24 / 0.5);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-rise: rise 700ms var(--ease-out-expo) both;
@@ -68,7 +71,7 @@
     @apply bg-gold-300 text-ink;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-terracotta-500;
+    @apply outline-2 outline-offset-2 outline-gold-500;
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -84,20 +87,20 @@
     transition duration-200 ease-(--ease-out-expo) disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-terracotta-600 text-cream shadow-[0_10px_24px_-12px_rgb(169_81_43/0.8)]
+  @apply btn bg-terracotta-600 text-cream shadow-[0_10px_24px_-14px_rgb(151_78_46/0.85),inset_0_1px_0_rgb(255_255_255/0.12)]
     hover:-translate-y-0.5 hover:bg-terracotta-700 active:translate-y-0;
 }
 @utility btn-forest {
-  @apply btn bg-forest-700 text-cream hover:-translate-y-0.5 hover:bg-forest-900 active:translate-y-0;
+  @apply btn bg-forest-900 text-cream shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:-translate-y-0.5 hover:bg-forest-700 active:translate-y-0;
 }
 @utility btn-ghost {
-  @apply btn border border-line bg-cream/60 text-forest-900 hover:border-forest-500 hover:bg-cream;
+  @apply btn border border-line bg-cream/60 text-forest-900 hover:border-gold-500/70 hover:bg-cream;
 }
 @utility btn-danger {
   @apply btn border border-danger/30 bg-cream text-danger hover:bg-danger hover:text-cream;
 }
 @utility eyebrow {
-  @apply text-[0.7rem] font-bold tracking-[0.28em] text-terracotta-600 uppercase;
+  @apply text-[0.7rem] font-bold tracking-[0.28em] text-gold-700 uppercase;
 }
 @utility card {
   @apply rounded-(--radius-card) border border-line bg-cream shadow-(--shadow-lift);
@@ -107,7 +110,7 @@
 }
 @utility field-input {
   @apply w-full rounded-xl border border-line bg-cream px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-soft/50
-    transition focus:border-forest-500 focus:ring-4 focus:ring-forest-100 focus:outline-none
+    transition hover:border-gold-500/70 focus:border-gold-500 focus:ring-4 focus:ring-gold-300/35 focus:outline-none
     aria-invalid:border-danger aria-invalid:ring-danger/10;
 }
 @utility field-error {

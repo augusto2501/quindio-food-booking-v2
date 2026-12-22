@@ -1,5 +1,6 @@
 /**
- * Carga los datos de demostración (restaurantes, dueños y una clienta).
+ * Carga los datos de demostración: restaurantes, dueños, clientes, historial
+ * de reservas con reseñas verificadas y experiencias próximas.
  *
  * Es una raíz de composición, como main.ts: arranca el contexto de Nest sin
  * servidor HTTP y usa los mismos casos de uso que la API, así los datos
@@ -25,6 +26,8 @@ import {
   DEMO_RESTAURANTS,
   type DemoRestaurant,
 } from './demo-data.js';
+import { DEMO_GUESTS } from './demo-history.js';
+import { seedExperiences, seedHistory } from './seed-history.js';
 
 const logger = new Logger('SeedDemo');
 const MIN_PASSWORD_LENGTH = 12;
@@ -124,6 +127,17 @@ async function main(): Promise<void> {
         break;
       }
     }
+    const guests: Actor[] = [customer];
+    for (const g of DEMO_GUESTS) guests.push(await ensureUser(g.key, g.fullName, g.phone, 'CUSTOMER'));
+    const ownerOf = (restaurant: OwnerRestaurant): Actor => {
+      const data = DEMO_RESTAURANTS.find((d) => d.name === restaurant.name);
+      const owner = data && owners.get(data.owner);
+      if (!owner) throw new Error(`Sin dueño para ${restaurant.name}`);
+      return owner;
+    };
+    await seedHistory(app, { restaurants: published, ownerOf, guests });
+    await seedExperiences(app, { restaurants: published, ownerOf, guests });
+
     logger.log(`Listo: ${published.length} restaurantes publicados. Correos en @${DEMO_EMAIL_DOMAIN}.`);
   } finally {
     await app.close();

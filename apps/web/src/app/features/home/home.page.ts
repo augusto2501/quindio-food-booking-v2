@@ -4,6 +4,7 @@ import { MUNICIPALITIES, type MunicipalityCount, type RestaurantSummary } from '
 import { RestaurantsApi } from '../../core/api/restaurants.api';
 import { RestaurantCard } from '../../shared/ui/restaurant-card';
 import { PHOTOS, photoFocus, photoSrc, photoSrcSet } from '../../shared/photos';
+import { optionsOf, Select } from '../../shared/ui/select';
 
 /** Cuántos municipios se muestran en la franja de la portada. */
 const FEATURED_LIMIT = 6;
@@ -11,7 +12,7 @@ const FEATURED_LIMIT = 6;
 @Component({
   selector: 'qfb-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RestaurantCard],
+  imports: [RouterLink, RestaurantCard, Select],
   template: `
     <!-- Portada editorial: titular grande a la izquierda, "menú del día" superpuesto a la derecha -->
     <section class="relative overflow-hidden" aria-labelledby="titulo-portada">
@@ -28,10 +29,7 @@ const FEATURED_LIMIT = 6;
 
           <form class="mt-10 flex max-w-xl flex-col gap-3 rounded-[1.6rem] border border-line bg-cream p-2 shadow-(--shadow-lift) sm:flex-row" role="search" (submit)="search($event)">
             <label class="sr-only" for="buscar-municipio">Municipio</label>
-            <select id="buscar-municipio" class="flex-1 rounded-2xl bg-transparent px-4 py-3 font-semibold text-forest-900 focus:outline-none" (change)="municipality.set($any($event.target).value)">
-              <option value="">Todo el Quindío</option>
-              @for (m of municipalities; track m) { <option [value]="m">{{ m }}</option> }
-            </select>
+            <qfb-select class="flex-1" inputId="buscar-municipio" variant="bare" placeholder="Todo el Quindío" [options]="municipalityOptions" [value]="municipality()" (valueChange)="municipality.set($event)" />
             <button type="submit" class="btn-primary">Buscar mesa</button>
           </form>
 
@@ -135,6 +133,7 @@ export class HomePage {
   private readonly router = inject(Router);
 
   protected readonly municipalities = MUNICIPALITIES;
+  protected readonly municipalityOptions = optionsOf(MUNICIPALITIES);
   protected readonly featured = signal<MunicipalityCount[]>([]);
   protected readonly hero = { src: photoSrc('valle-cocora'), srcset: photoSrcSet('valle-cocora'), alt: PHOTOS['valle-cocora'].alt, focus: photoFocus('valle-cocora') };
   protected readonly municipality = signal('');

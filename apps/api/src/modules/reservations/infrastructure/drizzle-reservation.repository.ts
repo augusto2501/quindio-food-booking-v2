@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, gt, gte, inArray, lt } from 'drizzle-orm';
+import { RESTAURANT_TIME_ZONE } from '@qfb/contracts';
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, sql, sum } from 'drizzle-orm';
 import { PG_EXCLUSION_VIOLATION, PG_UNIQUE_VIOLATION, pgErrorCode } from '../../../shared/database/pg-errors.js';
 import { TransactionContext } from '../../../shared/database/transaction-context.js';
 import { IdGenerator } from '../../../shared/domain/id-generator.js';
 import type { Occupation } from '../domain/availability.js';
+import type { ActivityRow } from '../domain/stats.js';
 import { slotTaken } from '../domain/errors.js';
 import { ReservationRepository } from '../domain/ports.js';
 import { Reservation } from '../domain/reservation.js';
@@ -57,6 +59,28 @@ export class DrizzleReservationRepository extends ReservationRepository {
       .where(and(eq(reservations.restaurantId, restaurantId), gte(reservations.startsAt, from), lt(reservations.startsAt, to)))
       .orderBy(asc(reservations.startsAt), asc(reservations.tableLabel));
     return rows.map((row) => Reservation.restore(row));
+  }
+
+  async activity(restaurantId: string, from: Date, to: Date): Promise<ActivityRow[]> {
+    const local = sql`(${reservations.startsAt} at time zone ${RESTAURANT_TIME_ZONE})`;
+    const day = sql<string>`to_char(${local}, 'YYYY-MM-DD')`;
+    const hour = sql<number>`extract(hour from ${local})::int`;
+    const rows = await this.tx.db
+      .select({ day, hour, status: reservations.status, reservations: count(), covers: sum(reservations.partySize) })
+      .from(reservations)
+      .where(and(eq(reservations.restaurantId, restaurantId), gte(reservations.startsAt, from), lt(reservations.startsAt, to)))
+      // Por posición: la zona horaria viaja como parámetro y Postgres no reconoce
+      // dos parámetros distintos como la misma expresión del SELECT.
+      .groupBy(sql`1, 2, 3`);
+    return rows.map((r) => ({ ...r, hour: Number(r.hour), covers: Number(r.covers ?? 0) }));
+  }
+
+  async countUpcomingByRestaurant(restaurantId: string, now: Date): Promise<number> {
+    const [row] = await this.tx.db
+      .select({ total: count() })
+      .from(reservations)
+      .where(and(eq(reservations.restaurantId, restaurantId), eq(reservations.status, 'CONFIRMED'), gte(reservations.startsAt, now)));
+    return row?.total ?? 0;
   }
 
   async countUpcomingByCustomer(customerId: string, now: Date): Promise<number> {

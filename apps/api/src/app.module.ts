@@ -6,10 +6,12 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { TerminusModule } from '@nestjs/terminus';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
+import { ExperiencesModule } from './modules/experiences/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { NotificationsModule } from './modules/notifications/index.js';
 import { ReservationsModule } from './modules/reservations/index.js';
 import { RestaurantsModule } from './modules/restaurants/index.js';
+import { ReviewsModule } from './modules/reviews/index.js';
 import { validateEnv } from './shared/config/env.js';
 import { CoreModule } from './shared/core.module.js';
 import { DatabaseModule } from './shared/database/database.module.js';
@@ -54,6 +56,8 @@ import { ProblemDetailsFilter } from './shared/http/problem-details.filter.js';
     IdentityModule,
     RestaurantsModule,
     ReservationsModule,
+    ReviewsModule,
+    ExperiencesModule,
     NotificationsModule,
   ],
   controllers: [HealthController],

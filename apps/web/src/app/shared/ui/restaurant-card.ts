@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import type { RestaurantSummary } from '@qfb/contracts';
 import { priceRange, priceSymbols } from '../format';
 import { RestaurantCover } from './restaurant-cover';
+import { Stars } from './stars';
 
 @Component({
   selector: 'qfb-restaurant-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RestaurantCover],
+  imports: [RouterLink, RestaurantCover, Stars],
   template: `
     <a
       [routerLink]="['/restaurantes', restaurant().slug]"
@@ -22,7 +23,18 @@ import { RestaurantCover } from './restaurant-cover';
         [decorative]="true"
       />
       <div class="space-y-2 p-5">
-        <p class="eyebrow">{{ restaurant().cuisine }}</p>
+        <div class="flex items-center justify-between gap-3">
+          <p class="eyebrow">{{ restaurant().cuisine }}</p>
+          @if (restaurant().rating; as rating) {
+            <span class="flex items-center gap-1.5 text-sm">
+              <qfb-stars [value]="rating.average" [size]="14" />
+              <strong class="text-forest-900">{{ decimal(rating.average) }}</strong>
+              <span class="text-ink-soft">({{ rating.count }})</span>
+            </span>
+          } @else {
+            <span class="text-xs font-semibold text-ink-soft">Nuevo</span>
+          }
+        </div>
         <h3 class="text-2xl leading-tight group-hover:text-terracotta-700">{{ restaurant().name }}</h3>
         <div class="flex items-center justify-between pt-1 text-sm text-ink-soft">
           <span>{{ restaurant().municipality }}, Quindío</span>
@@ -38,4 +50,5 @@ export class RestaurantCard {
   readonly restaurant = input.required<RestaurantSummary>();
   protected readonly price = priceSymbols;
   protected readonly range = priceRange;
+  protected readonly decimal = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

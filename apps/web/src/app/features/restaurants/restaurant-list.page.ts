@@ -5,6 +5,7 @@ import { toApiError } from '../../core/api/api-error';
 import { RestaurantsApi } from '../../core/api/restaurants.api';
 import { RestaurantCard } from '../../shared/ui/restaurant-card';
 import { Spinner } from '../../shared/ui/spinner';
+import { optionsOf, Select, type SelectOption } from '../../shared/ui/select';
 
 const PAGE_SIZE = 12;
 const SEARCH_DEBOUNCE_MS = 350;
@@ -16,7 +17,7 @@ const oneOf = <T extends string>(options: readonly T[], value: string | undefine
 @Component({
   selector: 'qfb-restaurant-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RestaurantCard, Spinner],
+  imports: [RestaurantCard, Spinner, Select],
   template: `
     <section class="mx-auto max-w-7xl px-5 pt-14 lg:px-8">
       <p class="eyebrow">Directorio</p>
@@ -25,24 +26,22 @@ const oneOf = <T extends string>(options: readonly T[], value: string | undefine
         @if (selectedMunicipality()) { <span class="text-terracotta-600 italic">en {{ selectedMunicipality() }}</span> }
       </h1>
 
-      <form class="mt-10 grid gap-4 rounded-3xl border border-line bg-cream p-4 shadow-(--shadow-lift) md:grid-cols-[2fr_1fr_1fr]" role="search" (submit)="$event.preventDefault()">
+      <form class="mt-10 grid gap-4 rounded-3xl border border-line bg-cream p-4 shadow-(--shadow-lift) md:grid-cols-[2fr_1fr_1fr_1fr]" role="search" (submit)="$event.preventDefault()">
         <div>
           <label class="field-label" for="q">Nombre</label>
           <input id="q" class="field-input" type="search" maxlength="60" placeholder="Ej. Fonda, café…" [value]="q() ?? ''" (input)="onQuery($any($event.target).value)" />
         </div>
         <div>
           <label class="field-label" for="municipio">Municipio</label>
-          <select id="municipio" class="field-input" (change)="navigate({ municipio: $any($event.target).value || null })">
-            <option value="">Todos</option>
-            @for (m of municipalities; track m) { <option [value]="m" [selected]="m === selectedMunicipality()">{{ m }}</option> }
-          </select>
+          <qfb-select inputId="municipio" placeholder="Todo el Quindío" [options]="municipalityOptions" [value]="selectedMunicipality() ?? ''" (valueChange)="navigate({ municipio: $event || null })" />
         </div>
         <div>
           <label class="field-label" for="cocina">Cocina</label>
-          <select id="cocina" class="field-input" (change)="navigate({ cocina: $any($event.target).value || null })">
-            <option value="">Todas</option>
-            @for (c of cuisines; track c) { <option [value]="c" [selected]="c === selectedCuisine()">{{ c }}</option> }
-          </select>
+          <qfb-select inputId="cocina" placeholder="Todas las cocinas" [options]="cuisineOptions" [value]="selectedCuisine() ?? ''" (valueChange)="navigate({ cocina: $event || null })" />
+        </div>
+        <div>
+          <label class="field-label" for="orden">Ordenar</label>
+          <qfb-select inputId="orden" [options]="sortOptions" [value]="byRating() ? 'calificacion' : 'nombre'" (valueChange)="navigate({ orden: $event === 'calificacion' ? 'calificacion' : null })" />
         </div>
       </form>
 
@@ -84,11 +83,19 @@ export class RestaurantListPage {
   readonly cocina = input<string>();
   readonly q = input<string>();
   readonly pagina = input<string>();
+  readonly orden = input<string>();
 
   protected readonly municipalities = MUNICIPALITIES;
   protected readonly cuisines = CUISINES;
+  protected readonly municipalityOptions = optionsOf(MUNICIPALITIES);
+  protected readonly cuisineOptions = optionsOf(CUISINES);
+  protected readonly sortOptions: SelectOption[] = [
+    { value: 'nombre', label: 'Por nombre', hint: 'De la A a la Z' },
+    { value: 'calificacion', label: 'Mejor calificados', hint: 'Según reseñas verificadas' },
+  ];
   protected readonly selectedMunicipality = computed<Municipality | undefined>(() => oneOf(MUNICIPALITIES, this.municipio()));
   protected readonly selectedCuisine = computed<Cuisine | undefined>(() => oneOf(CUISINES, this.cocina()));
+  protected readonly byRating = computed(() => this.orden() === 'calificacion');
   protected readonly currentPage = computed(() => Math.max(1, Number.parseInt(this.pagina() ?? '1', 10) || 1));
 
   protected readonly result = signal<Page<RestaurantSummary> | null>(null);
@@ -110,6 +117,7 @@ export class RestaurantListPage {
         q: this.q()?.trim() || undefined,
         page: this.currentPage(),
         pageSize: PAGE_SIZE,
+        sort: this.byRating() ? ('rating' as const) : ('name' as const),
       };
       void this.load(query);
     });

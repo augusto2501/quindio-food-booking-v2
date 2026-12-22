@@ -3,6 +3,7 @@ import {
   type AvailabilityResponse,
   type OwnerReservationView,
   type ReservationView,
+  type RestaurantStats,
 } from '@qfb/contracts';
 import { Clock } from '../../../shared/domain/clock.js';
 import { DomainError } from '../../../shared/domain/domain-error.js';
@@ -34,6 +35,7 @@ import {
   RestaurantDirectory,
 } from '../domain/ports.js';
 import { Reservation, type Actor } from '../domain/reservation.js';
+import { addDays, buildStats } from '../domain/stats.js';
 import { TableAssignmentStrategy } from '../domain/table-assignment.js';
 
 const MINUTE_MS = 60_000;
@@ -167,6 +169,19 @@ export class ReservationsService {
     const list = await this.reservations.listByRestaurant(restaurantId, from, to);
     const contacts = await this.customers.contacts(list.map((r) => r.customerId));
     return list.map((r) => this.toOwnerView(r, actor, now, contacts));
+  }
+
+  /** Indicadores del restaurante para los últimos `days` días (hoy incluido), en hora local. */
+  async stats(actor: Actor, restaurantId: string, days: number): Promise<RestaurantStats> {
+    if (!(await this.restaurants.canManage(restaurantId, actor))) throw restaurantNotBookable();
+    const now = this.clock.now();
+    const to = localDateOf(now);
+    const from = addDays(to, -(days - 1));
+    const [rows, upcoming] = await Promise.all([
+      this.reservations.activity(restaurantId, localDayBounds(from).from, localDayBounds(to).to),
+      this.reservations.countUpcomingByRestaurant(restaurantId, now),
+    ]);
+    return buildStats({ from, to, rows, upcoming });
   }
 
   private async bookable(restaurantId: string): Promise<BookingProfile> {

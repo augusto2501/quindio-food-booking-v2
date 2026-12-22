@@ -10,11 +10,17 @@ import { OpeningHoursEditor } from './opening-hours-editor';
 import { ProfileForm } from './profile-form';
 import { MenuEditor } from './menu-editor';
 import { TablesEditor, type TableChange } from './tables-editor';
+import { ExperiencesManager } from './experiences-manager';
+import { ReviewsInbox } from './reviews-inbox';
+import { StatsDashboard } from './stats-dashboard';
 
-type Tab = 'agenda' | 'perfil' | 'carta' | 'horario' | 'mesas';
+type Tab = 'agenda' | 'estadisticas' | 'resenas' | 'experiencias' | 'perfil' | 'carta' | 'horario' | 'mesas';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'agenda', label: 'Reservas' },
+  { id: 'estadisticas', label: 'Estadísticas' },
+  { id: 'resenas', label: 'Reseñas' },
+  { id: 'experiencias', label: 'Experiencias' },
   { id: 'perfil', label: 'Perfil' },
   { id: 'carta', label: 'Carta' },
   { id: 'horario', label: 'Horario' },
@@ -24,7 +30,7 @@ const TABS: { id: Tab; label: string }[] = [
 @Component({
   selector: 'qfb-restaurant-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Spinner, ProfileForm, MenuEditor, OpeningHoursEditor, TablesEditor, DayReservations],
+  imports: [RouterLink, Spinner, ProfileForm, MenuEditor, OpeningHoursEditor, TablesEditor, DayReservations, StatsDashboard, ReviewsInbox, ExperiencesManager],
   template: `
     @if (restaurant(); as r) {
       <section class="mx-auto max-w-6xl px-5 py-14 lg:px-8">
@@ -57,6 +63,9 @@ const TABS: { id: Tab; label: string }[] = [
         <div class="mt-8" role="tabpanel" [id]="'panel-' + tab()" [attr.aria-labelledby]="'tab-' + tab()">
           @switch (tab()) {
             @case ('agenda') { <qfb-day-reservations [restaurantId]="r.id" /> }
+            @case ('estadisticas') { <qfb-stats-dashboard [restaurantId]="r.id" /> }
+            @case ('resenas') { <qfb-reviews-inbox [restaurantId]="r.id" /> }
+            @case ('experiencias') { <qfb-experiences-manager [restaurantId]="r.id" /> }
             @case ('perfil') { <qfb-profile-form [initial]="r" [busy]="busy()" (save)="saveProfile($event)" /> }
             @case ('carta') { <qfb-menu-editor [restaurantId]="r.id" /> }
             @case ('horario') { <qfb-opening-hours-editor [initial]="r.openingHours" [busy]="busy()" (save)="saveHours($event)" /> }

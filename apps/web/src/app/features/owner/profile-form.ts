@@ -11,6 +11,8 @@ import {
 import { createFormErrors } from '../../shared/zod-form';
 import { Field } from '../../shared/ui/field';
 import { PHOTOS } from '../../shared/photos';
+import { priceRange } from '../../shared/format';
+import { optionsOf, Select, type SelectOption } from '../../shared/ui/select';
 
 const EMPTY: RestaurantProfileInput = {
   name: '',
@@ -28,7 +30,7 @@ const EMPTY: RestaurantProfileInput = {
 @Component({
   selector: 'qfb-profile-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Field],
+  imports: [Field, Select],
   template: `
     <form class="grid gap-5 sm:grid-cols-2" novalidate (submit)="submit($event)">
       <qfb-field class="sm:col-span-2" label="Nombre del restaurante" for="p-name" [error]="form.errors()['name']">
@@ -38,14 +40,10 @@ const EMPTY: RestaurantProfileInput = {
         <textarea id="p-desc" class="field-input" rows="4" maxlength="1200" [value]="value().description" [attr.aria-invalid]="!!form.errors()['description']" (input)="patch({ description: $any($event.target).value })"></textarea>
       </qfb-field>
       <qfb-field label="Municipio" for="p-mun" [error]="form.errors()['municipality']">
-        <select id="p-mun" class="field-input" (change)="patch({ municipality: $any($event.target).value })">
-          @for (m of municipalities; track m) { <option [value]="m" [selected]="m === value().municipality">{{ m }}</option> }
-        </select>
+        <qfb-select inputId="p-mun" [options]="municipalityOptions" [value]="value().municipality" (valueChange)="patch({ municipality: $any($event) })" />
       </qfb-field>
       <qfb-field label="Tipo de cocina" for="p-cui" [error]="form.errors()['cuisine']">
-        <select id="p-cui" class="field-input" (change)="patch({ cuisine: $any($event.target).value })">
-          @for (c of cuisines; track c) { <option [value]="c" [selected]="c === value().cuisine">{{ c }}</option> }
-        </select>
+        <qfb-select inputId="p-cui" [options]="cuisineOptions" [value]="value().cuisine" (valueChange)="patch({ cuisine: $any($event) })" />
       </qfb-field>
       <qfb-field label="Dirección" for="p-addr" [error]="form.errors()['address']">
         <input id="p-addr" class="field-input" maxlength="160" [value]="value().address" [attr.aria-invalid]="!!form.errors()['address']" (input)="patch({ address: $any($event.target).value })" />
@@ -54,14 +52,10 @@ const EMPTY: RestaurantProfileInput = {
         <input id="p-phone" type="tel" class="field-input" [value]="value().phone" [attr.aria-invalid]="!!form.errors()['phone']" (input)="patch({ phone: $any($event.target).value })" />
       </qfb-field>
       <qfb-field label="Nivel de precio" for="p-price" [error]="form.errors()['priceLevel']">
-        <select id="p-price" class="field-input" (change)="patch({ priceLevel: +$any($event.target).value })">
-          @for (n of [1, 2, 3, 4]; track n) { <option [value]="n" [selected]="n === value().priceLevel">{{ '$'.repeat(n) }}</option> }
-        </select>
+        <qfb-select inputId="p-price" [options]="priceOptions" [value]="'' + value().priceLevel" (valueChange)="patch({ priceLevel: +$event })" />
       </qfb-field>
       <qfb-field label="Duración de cada reserva" for="p-min" [error]="form.errors()['reservationMinutes']">
-        <select id="p-min" class="field-input" (change)="patch({ reservationMinutes: +$any($event.target).value })">
-          @for (m of minutes; track m) { <option [value]="m" [selected]="m === value().reservationMinutes">{{ m }} minutos</option> }
-        </select>
+        <qfb-select inputId="p-min" [options]="minuteOptions" [value]="'' + value().reservationMinutes" (valueChange)="patch({ reservationMinutes: +$event })" />
       </qfb-field>
       <fieldset class="sm:col-span-2">
         <legend class="text-sm font-semibold text-forest-900">Foto de portada</legend>
@@ -96,6 +90,10 @@ export class ProfileForm {
   protected readonly municipalities = MUNICIPALITIES;
   protected readonly cuisines = CUISINES;
   protected readonly minutes = RESERVATION_MINUTES_OPTIONS;
+  protected readonly municipalityOptions = optionsOf(MUNICIPALITIES);
+  protected readonly cuisineOptions = optionsOf(CUISINES);
+  protected readonly priceOptions: SelectOption[] = [1, 2, 3, 4].map((n) => ({ value: String(n), label: '$'.repeat(n), hint: priceRange(n) }));
+  protected readonly minuteOptions: SelectOption[] = RESERVATION_MINUTES_OPTIONS.map((m) => ({ value: String(m), label: `${m} minutos`, hint: 'Duración de cada turno de mesa' }));
   protected readonly photos = COVER_PHOTOS;
   protected readonly photoInfo = PHOTOS;
   protected readonly form = createFormErrors();

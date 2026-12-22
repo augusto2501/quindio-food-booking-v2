@@ -33,10 +33,12 @@ const restaurant = Restaurant.create({
 class OneRestaurant extends RestaurantRepository {
   published = false;
   async findById(id: string) { return id === restaurant.id ? restaurant : null; }
+  async findByIds(ids: readonly string[]) { return ids.includes(restaurant.id) ? [restaurant] : []; }
   async findPublishedBySlug(slug: string) { return this.published && slug === restaurant.slug ? restaurant : null; }
   async listByOwner() { return [restaurant]; }
   async searchPublished(_query: RestaurantSearch): Promise<Page<Restaurant>> { return { items: [], page: 1, pageSize: 20, total: 0 }; }
   async countPublishedByMunicipality() { return []; }
+  async adjustRating() {}
   async slugExists() { return false; }
   async insert() {}
   async update() {}

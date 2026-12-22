@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { MunicipalityCount, OpeningPeriod, Page, RestaurantSearch } from '@qfb/contracts';
-import { and, asc, count, desc, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
 import { conflict } from '../../../shared/domain/domain-error.js';
 import { TransactionContext } from '../../../shared/database/transaction-context.js';
 import { RestaurantRepository } from '../domain/ports.js';
@@ -11,6 +11,12 @@ type RestaurantRow = typeof restaurants.$inferSelect;
 
 /** Postgres devuelve `time` como "HH:MM:SS"; el dominio usa "HH:MM". */
 const hhmm = (value: string) => value.slice(0, 5);
+
+/** Mejor calificados primero; los que no tienen reseñas, al final. */
+const byRating = [
+  sql`(${restaurants.ratingSum}::numeric / nullif(${restaurants.ratingCount}, 0)) desc nulls last`,
+  desc(restaurants.ratingCount),
+];
 
 /** Escapa los comodines de LIKE para que la búsqueda sea literal. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
@@ -24,6 +30,12 @@ export class DrizzleRestaurantRepository extends RestaurantRepository {
   async findById(id: string): Promise<Restaurant | null> {
     const [row] = await this.tx.db.select().from(restaurants).where(eq(restaurants.id, id)).limit(1);
     return row ? (await this.hydrate([row]))[0] ?? null : null;
+  }
+
+  async findByIds(ids: readonly string[]): Promise<Restaurant[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.tx.db.select().from(restaurants).where(inArray(restaurants.id, [...ids]));
+    return this.hydrate(rows);
   }
 
   async findPublishedBySlug(slug: string): Promise<Restaurant | null> {
@@ -59,7 +71,7 @@ export class DrizzleRestaurantRepository extends RestaurantRepository {
         .select()
         .from(restaurants)
         .where(where)
-        .orderBy(asc(restaurants.name), asc(restaurants.id))
+        .orderBy(...(query.sort === 'rating' ? byRating : []), asc(restaurants.name), asc(restaurants.id))
         .limit(query.pageSize)
         .offset((query.page - 1) * query.pageSize),
       this.tx.db.select({ total: count() }).from(restaurants).where(where),
@@ -127,7 +139,18 @@ export class DrizzleRestaurantRepository extends RestaurantRepository {
     }
   }
 
-  private toRow(r: Restaurant): RestaurantRow {
+  /** Los incrementos atómicos evitan que dos reseñas simultáneas se pisen el promedio. */
+  async adjustRating(restaurantId: string, deltaSum: number, deltaCount: number): Promise<void> {
+    await this.tx.db
+      .update(restaurants)
+      .set({
+        ratingSum: sql`${restaurants.ratingSum} + ${deltaSum}`,
+        ratingCount: sql`${restaurants.ratingCount} + ${deltaCount}`,
+      })
+      .where(eq(restaurants.id, restaurantId));
+  }
+
+  private toRow(r: Restaurant): Omit<RestaurantRow, 'ratingSum' | 'ratingCount'> {
     const s = r.snapshot();
     return {
       id: s.id,
@@ -150,7 +173,7 @@ export class DrizzleRestaurantRepository extends RestaurantRepository {
       this.tx.db.select().from(openingHours).where(inArray(openingHours.restaurantId, ids)).orderBy(asc(openingHours.weekday)),
     ]);
     return rows.map((row) => {
-      const { ownerId, slug, status, version, createdAt, updatedAt, id, ...profile } = row;
+      const { ownerId, slug, status, version, createdAt, updatedAt, id, ratingSum, ratingCount, ...profile } = row;
       const periods: OpeningPeriod[] = hours
         .filter((h) => h.restaurantId === id)
         .map((h) => ({ weekday: h.weekday, opens: hhmm(h.opens), closes: hhmm(h.closes) }));
@@ -160,6 +183,7 @@ export class DrizzleRestaurantRepository extends RestaurantRepository {
         slug,
         status,
         version,
+        rating: { sum: ratingSum, count: ratingCount },
         createdAt,
         updatedAt,
         profile,

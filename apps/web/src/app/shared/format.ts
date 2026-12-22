@@ -41,3 +41,28 @@ export function formatTime(time: string): string {
   const suffix = h < 12 ? 'a. m.' : h === 12 && m === 0 ? 'm.' : 'p. m.';
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
+
+const monthYear = new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric', timeZone: RESTAURANT_TIME_ZONE });
+/** "2026-12-19" → "diciembre de 2026". */
+export const formatMonthYear = (date: string) => monthYear.format(new Date(`${date}T12:00:00-05:00`));
+
+const shortDate = new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: RESTAURANT_TIME_ZONE });
+const hourMinute = new Intl.DateTimeFormat('es-CO', { hour: 'numeric', minute: '2-digit', timeZone: RESTAURANT_TIME_ZONE });
+/** Partes de una fecha para tarjetas: día del mes, mes corto y hora local. */
+export function dateParts(iso: string): { day: string; month: string; weekday: string; time: string } {
+  const d = new Date(iso);
+  const parts = Object.fromEntries(shortDate.formatToParts(d).map((p) => [p.type, p.value]));
+  return {
+    day: parts['day'] ?? '',
+    month: (parts['month'] ?? '').replace('.', ''),
+    weekday: (parts['weekday'] ?? '').replace('.', ''),
+    time: hourMinute.format(d),
+  };
+}
+
+/** 90 → "1 h 30 min". */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ');
+}

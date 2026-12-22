@@ -1,5 +1,8 @@
 import type { EmailDraft } from './ports.js';
 
+const cop = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const seatsLabel = (n: number) => `${n} ${n === 1 ? 'cupo' : 'cupos'}`;
+
 /** Plantillas de correo. Solo texto: el maquetado escapa todo lo interpolado. */
 export const templates = {
   welcome(input: { to: string; name: string; webOrigin: string }): EmailDraft {
@@ -59,6 +62,53 @@ export const templates = {
         `Motivo: ${input.reason}`,
       ],
       action: { label: 'Buscar otra mesa', url: `${input.webOrigin}/restaurantes` },
+    };
+  },
+
+  experienceBooked(input: {
+    to: string;
+    name: string;
+    experience: string;
+    restaurant: string;
+    when: string;
+    seats: number;
+    totalCop: number;
+    code: string;
+    webOrigin: string;
+  }): EmailDraft {
+    return {
+      to: input.to,
+      subject: `Inscripción confirmada: ${input.experience} · ${input.code}`,
+      heading: 'Tu cupo está asegurado',
+      paragraphs: [
+        `${input.name}, quedaste inscrito en «${input.experience}» de ${input.restaurant}.`,
+        `Fecha: ${input.when}. ${seatsLabel(input.seats)}. Total a pagar en el lugar: ${input.totalCop === 0 ? 'sin costo' : cop.format(input.totalCop)}.`,
+        `Código: ${input.code}. Puedes cancelar sin costo hasta 24 horas antes.`,
+      ],
+      action: { label: 'Ver mis reservas', url: `${input.webOrigin}/mis-reservas` },
+    };
+  },
+
+  experienceBookingCancelled(input: {
+    to: string;
+    name: string;
+    experience: string;
+    restaurant: string;
+    when: string;
+    code: string;
+    byHost: boolean;
+    webOrigin: string;
+  }): EmailDraft {
+    return {
+      to: input.to,
+      subject: `Inscripción cancelada · ${input.code}`,
+      heading: input.byHost ? 'La experiencia fue cancelada' : 'Cancelaste tu inscripción',
+      paragraphs: [
+        input.byHost
+          ? `${input.name}, ${input.restaurant} canceló «${input.experience}» del ${input.when}. Lamentamos el cambio de planes.`
+          : `${input.name}, cancelaste tu inscripción a «${input.experience}» del ${input.when}.`,
+      ],
+      action: { label: 'Ver otras experiencias', url: `${input.webOrigin}/experiencias` },
     };
   },
 };

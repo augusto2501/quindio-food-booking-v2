@@ -22,6 +22,7 @@ import { AuthStore } from '../core/auth/auth.store';
 
         <div class="hidden items-center gap-8 text-sm font-semibold text-ink-soft md:flex">
           <a routerLink="/restaurantes" routerLinkActive="!text-forest-900" class="transition hover:text-forest-900">Restaurantes</a>
+          <a routerLink="/experiencias" routerLinkActive="!text-forest-900" class="transition hover:text-forest-900">Experiencias</a>
           @if (store.hasRole('CUSTOMER')) {
             <a routerLink="/mis-reservas" routerLinkActive="!text-forest-900" class="transition hover:text-forest-900">Mis reservas</a>
           }
@@ -53,6 +54,7 @@ import { AuthStore } from '../core/auth/auth.store';
       @if (open()) {
         <div id="menu-movil" class="border-t border-line bg-cream px-5 py-4 md:hidden" (click)="open.set(false)">
           <a routerLink="/restaurantes" class="block py-2 font-semibold">Restaurantes</a>
+          <a routerLink="/experiencias" class="block py-2 font-semibold">Experiencias</a>
           @if (store.hasRole('CUSTOMER')) { <a routerLink="/mis-reservas" class="block py-2 font-semibold">Mis reservas</a> }
           @if (store.hasRole('RESTAURANT_OWNER', 'ADMIN')) { <a routerLink="/panel" class="block py-2 font-semibold">Mi panel</a> }
           @if (!store.isAuthenticated()) { <a routerLink="/ingresar" class="block py-2 font-semibold">Ingresar</a> }

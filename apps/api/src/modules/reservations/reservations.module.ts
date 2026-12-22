@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/index.js';
 import { RestaurantsModule } from '../restaurants/index.js';
+import { ReservationsFacade } from './application/reservations.facade.js';
 import { ReservationsService } from './application/reservations.service.js';
 import {
   CustomerDirectory,
@@ -19,11 +20,13 @@ import { ReservationsController } from './presentation/reservations.controller.j
   controllers: [ReservationsController],
   providers: [
     ReservationsService,
+    ReservationsFacade,
     { provide: ReservationRepository, useClass: DrizzleReservationRepository },
     { provide: RestaurantDirectory, useClass: FacadeRestaurantDirectory },
     { provide: CustomerDirectory, useClass: FacadeCustomerDirectory },
     { provide: ReservationCodeGenerator, useClass: RandomReservationCodeGenerator },
     { provide: TableAssignmentStrategy, useClass: BestFitTableStrategy },
   ],
+  exports: [ReservationsFacade],
 })
 export class ReservationsModule {}

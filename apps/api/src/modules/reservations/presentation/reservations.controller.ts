@@ -5,11 +5,14 @@ import {
   cancelReservationSchema,
   createReservationSchema,
   restaurantDayQuerySchema,
+  statsQuerySchema,
   uuidSchema,
   type AvailabilityQuery,
   type AvailabilityResponse,
   type OwnerReservationView,
   type ReservationView,
+  type RestaurantStats,
+  type StatsQuery,
 } from '@qfb/contracts';
 import { z } from 'zod';
 import { CurrentUser, Public, Roles, type AuthenticatedUser } from '../../../shared/security/index.js';
@@ -82,5 +85,15 @@ export class ReservationsController {
     @Query({ schema: restaurantDayQuerySchema }) query: z.output<typeof restaurantDayQuerySchema>,
   ): Promise<OwnerReservationView[]> {
     return this.reservations.restaurantDay(user, restaurantId, query.date);
+  }
+
+  @Roles('RESTAURANT_OWNER', 'ADMIN')
+  @Get('owner/restaurants/:restaurantId/stats')
+  stats(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('restaurantId', idParam) restaurantId: string,
+    @Query({ schema: statsQuerySchema }) query: StatsQuery,
+  ): Promise<RestaurantStats> {
+    return this.reservations.stats(user, restaurantId, query.days);
   }
 }

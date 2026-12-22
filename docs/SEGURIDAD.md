@@ -79,6 +79,8 @@ nginx reemplaza `X-Forwarded-For` con la IP real y la API confía en exactamente
 
 - **Mínimo privilegio**: las migraciones usan `qfb_owner` (dueño del esquema); la API usa `qfb_app`, que **solo lee y escribe datos**: no puede crear, alterar ni borrar tablas.
 - `reservation_history` es de **solo inserción** para la API (`UPDATE` y `DELETE` revocados): el historial no se puede alterar.
+- `reviews.reviews` y `experiences.bookings` no se pueden borrar desde la API (`DELETE` revocado): una reseña o una inscripción cambia de estado, nunca desaparece.
+- Las reseñas solo se aceptan sobre una reserva **propia y cumplida** (la verifica el servidor contra el módulo de reservas, no el navegador); una por reserva (índice único). Los totales de las experiencias los calcula el servidor; el navegador solo envía cuántos cupos.
 - `statement_timeout` de 10 s.
 - La base solo es alcanzable en la red interna `backend` de Docker; nginx no la ve. El puerto local se publica solo en `127.0.0.1`.
 

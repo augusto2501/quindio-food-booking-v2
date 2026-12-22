@@ -14,6 +14,7 @@ import { formatCop } from '../../shared/format';
 import { PHOTOS } from '../../shared/photos';
 import { Field } from '../../shared/ui/field';
 import { createFormErrors } from '../../shared/zod-form';
+import { optionsOf, Select } from '../../shared/ui/select';
 
 const EMPTY: MenuItemInput = {
   category: 'Platos fuertes',
@@ -28,7 +29,7 @@ const EMPTY: MenuItemInput = {
 @Component({
   selector: 'qfb-menu-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Field],
+  imports: [Field, Select],
   template: `
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_26rem]">
       <section aria-labelledby="carta-actual">
@@ -73,9 +74,7 @@ const EMPTY: MenuItemInput = {
         <h2 id="form-plato" class="text-2xl">{{ editingId() ? 'Editar plato' : 'Nuevo plato' }}</h2>
         <form class="mt-5 grid gap-4" novalidate (submit)="submit($event)">
           <qfb-field label="Categoría" for="m-cat" [error]="form.errors()['category']">
-            <select id="m-cat" class="field-input" (change)="patch({ category: $any($event.target).value })">
-              @for (c of categories; track c) { <option [value]="c" [selected]="c === value().category">{{ c }}</option> }
-            </select>
+            <qfb-select inputId="m-cat" [options]="categoryOptions" [value]="value().category" (valueChange)="patch({ category: $any($event) })" />
           </qfb-field>
           <qfb-field label="Nombre del plato" for="m-name" [error]="form.errors()['name']">
             <input id="m-name" class="field-input" maxlength="80" [value]="value().name" [attr.aria-invalid]="!!form.errors()['name']" (input)="patch({ name: $any($event.target).value })" />
@@ -121,6 +120,7 @@ export class MenuEditor {
   private readonly toasts = inject(ToastService);
 
   protected readonly categories = MENU_CATEGORIES;
+  protected readonly categoryOptions = optionsOf(MENU_CATEGORIES);
   protected readonly photos = DISH_PHOTOS;
   protected readonly photoInfo = PHOTOS;
   protected readonly cop = formatCop;

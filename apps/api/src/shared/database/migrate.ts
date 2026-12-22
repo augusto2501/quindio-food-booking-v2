@@ -11,8 +11,10 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { withPassword } from './connection-url.js';
 
-const MODULE_SCHEMAS = ['identity', 'restaurants', 'reservations', 'notifications'] as const;
+const MODULE_SCHEMAS = ['identity', 'restaurants', 'reservations', 'notifications', 'reviews', 'experiences'] as const;
 const APPEND_ONLY_TABLES = ['reservations.reservation_history'] as const;
+/** Se actualizan (respuesta, cancelación) pero nunca se borran: la evidencia se conserva. */
+const NO_DELETE_TABLES = ['reviews.reviews', 'experiences.bookings'] as const;
 
 function required(name: string): string {
   const value = process.env[name];
@@ -47,6 +49,9 @@ async function main(): Promise<void> {
     // Historiales de solo anexar: la API puede agregar registros, nunca cambiarlos ni borrarlos.
     for (const table of APPEND_ONLY_TABLES) {
       await pool.query(`REVOKE UPDATE, DELETE ON ${table} FROM ${appRole}`);
+    }
+    for (const table of NO_DELETE_TABLES) {
+      await pool.query(`REVOKE DELETE ON ${table} FROM ${appRole}`);
     }
     process.stdout.write('Migraciones aplicadas y permisos de la API actualizados\n');
   } finally {

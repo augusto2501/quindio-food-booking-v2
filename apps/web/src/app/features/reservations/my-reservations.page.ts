@@ -1,18 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { cancelReservationSchema, type ReservationView } from '@qfb/contracts';
+import { cancelReservationSchema, REVIEW_RULES, type MyReviewView, type ReservationView } from '@qfb/contracts';
 import { toApiError } from '../../core/api/api-error';
 import { ReservationsApi } from '../../core/api/reservations.api';
+import { ReviewsApi } from '../../core/api/reviews.api';
 import { ToastService } from '../../core/ui/toast.service';
 import { formatDateTime } from '../../shared/format';
 import { createFormErrors } from '../../shared/zod-form';
 import { Spinner } from '../../shared/ui/spinner';
 import { StatusBadge } from '../../shared/ui/status-badge';
+import { Stars } from '../../shared/ui/stars';
+import { MyExperiences } from './my-experiences';
+import { ReviewForm } from './review-form';
 
 @Component({
   selector: 'qfb-my-reservations-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Spinner, StatusBadge],
+  imports: [RouterLink, Spinner, StatusBadge, Stars, ReviewForm, MyExperiences],
   template: `
     <section class="mx-auto max-w-4xl px-5 py-14 lg:px-8">
       <p class="eyebrow">Tu agenda</p>
@@ -66,13 +70,29 @@ import { StatusBadge } from '../../shared/ui/status-badge';
           </div>
         }
 
+        <qfb-my-experiences />
+
         @if (past().length) {
-          <h2 class="mt-14 text-2xl">Historial</h2>
+          <h2 class="mt-14 text-2xl">Historial de mesas</h2>
           <ul class="mt-5 divide-y divide-line rounded-3xl border border-line bg-cream">
             @for (r of past(); track r.id) {
-              <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
-                <span><strong class="text-forest-900">{{ r.restaurantName }}</strong> <span class="text-ink-soft capitalize">· {{ when(r.startsAt) }}</span></span>
-                <qfb-status-badge [status]="r.status" />
+              <li class="px-6 py-4 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <span><strong class="text-forest-900">{{ r.restaurantName }}</strong> <span class="text-ink-soft capitalize">· {{ when(r.startsAt) }}</span></span>
+                  <span class="flex items-center gap-3">
+                    @if (reviewOf(r.id); as review) {
+                      <qfb-stars [value]="review.rating" [size]="14" />
+                    } @else if (canReview(r) && writing() !== r.id) {
+                      <button type="button" class="btn-primary !px-4 !py-1.5 !text-xs" (click)="writing.set(r.id)">Calificar visita</button>
+                    }
+                    <qfb-status-badge [status]="r.status" />
+                  </span>
+                </div>
+                @if (writing() === r.id) {
+                  <div class="mt-4">
+                    <qfb-review-form [reservation]="r" (saved)="onReviewed($event)" (cancelled)="writing.set(null)" />
+                  </div>
+                }
               </li>
             }
           </ul>
@@ -83,9 +103,12 @@ import { StatusBadge } from '../../shared/ui/status-badge';
 })
 export class MyReservationsPage {
   private readonly api = inject(ReservationsApi);
+  private readonly reviewsApi = inject(ReviewsApi);
   private readonly toasts = inject(ToastService);
 
   protected readonly reservations = signal<ReservationView[]>([]);
+  protected readonly reviews = signal<MyReviewView[]>([]);
+  protected readonly writing = signal<string | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly cancelling = signal<ReservationView | null>(null);
@@ -112,12 +135,29 @@ export class MyReservationsPage {
 
   private async load(): Promise<void> {
     try {
-      this.reservations.set(await this.api.mine());
+      const [reservations, reviews] = await Promise.all([this.api.mine(), this.reviewsApi.mine()]);
+      this.reservations.set(reservations);
+      this.reviews.set(reviews);
     } catch (e) {
       this.error.set(toApiError(e).message);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected reviewOf(reservationId: string): MyReviewView | undefined {
+    return this.reviews().find((r) => r.reservationId === reservationId);
+  }
+
+  /** Solo visitas cumplidas y dentro del plazo; la API vuelve a verificarlo. */
+  protected canReview(r: ReservationView): boolean {
+    const days = (Date.now() - new Date(r.startsAt).getTime()) / 86_400_000;
+    return r.status === 'COMPLETED' && days <= REVIEW_RULES.windowDays;
+  }
+
+  protected onReviewed(review: MyReviewView): void {
+    this.reviews.update((list) => [review, ...list]);
+    this.writing.set(null);
   }
 
   protected startCancel(reservation: ReservationView): void {

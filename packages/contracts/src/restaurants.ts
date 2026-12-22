@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { RatingSummary } from './reviews.js';
 import {
   COVER_PHOTOS,
   CUISINES,
@@ -63,6 +64,8 @@ export const restaurantSearchSchema = paginationQuerySchema.extend({
   municipality: z.enum(MUNICIPALITIES).optional(),
   cuisine: z.enum(CUISINES).optional(),
   q: z.string().trim().max(60).optional(),
+  /** Orden del listado: por nombre o mejor calificados primero. */
+  sort: z.enum(['name', 'rating']).default('name'),
 });
 export type RestaurantSearch = z.infer<typeof restaurantSearchSchema>;
 
@@ -82,6 +85,8 @@ export interface RestaurantSummary {
   priceLevel: number;
   maxPartySize: number;
   coverPhoto: CoverPhoto | null;
+  /** null mientras el restaurante no tenga reseñas. */
+  rating: RatingSummary | null;
 }
 
 /** Cuántos restaurantes publicados tiene cada municipio (solo los que tienen alguno). */

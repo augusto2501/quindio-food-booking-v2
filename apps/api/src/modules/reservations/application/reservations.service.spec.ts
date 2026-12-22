@@ -25,6 +25,10 @@ class InMemoryReservations extends ReservationRepository {
   async countUpcomingByCustomer(customerId: string, now: Date) {
     return this.active().filter((r) => r.customerId === customerId && r.startsAt > now).length;
   }
+  async activity() { return []; }
+  async countUpcomingByRestaurant(restaurantId: string, now: Date) {
+    return this.active().filter((r) => r.restaurantId === restaurantId && r.startsAt >= now).length;
+  }
   async customerHasOverlap(customerId: string, from: Date, to: Date) {
     return this.active().some((r) => r.customerId === customerId && r.startsAt < to && r.endsAt > from);
   }

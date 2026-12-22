@@ -12,6 +12,24 @@ export const singleLine = (min: number, max: number) =>
     // oxlint-disable-next-line no-control-regex
     .refine((v) => !/[\u0000-\u001f\u007f]/.test(v), { message: 'Contiene caracteres no permitidos' });
 
+/**
+ * Texto de varias líneas (reseñas, descripciones): admite saltos de línea pero
+ * no otros caracteres de control, y no más de dos líneas en blanco seguidas.
+ */
+export const multiLine = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n'))
+    .pipe(
+      z
+        .string()
+        .min(min, { message: `Debe tener al menos ${min} caracteres` })
+        .max(max, { message: `Debe tener máximo ${max} caracteres` })
+        // oxlint-disable-next-line no-control-regex
+        .refine((v) => !/[\u0000-\u0009\u000b-\u001f\u007f]/.test(v), { message: 'Contiene caracteres no permitidos' }),
+    );
+
 /** Fecha de calendario en formato ISO (AAAA-MM-DD) que existe de verdad. */
 export const isoDateSchema = z.iso.date({ message: 'Fecha inválida (AAAA-MM-DD)' });
 

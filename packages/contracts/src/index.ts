@@ -4,3 +4,6 @@ export * from './identity.js';
 export * from './menu.js';
 export * from './restaurants.js';
 export * from './reservations.js';
+export * from './reviews.js';
+export * from './experiences.js';
+export * from './stats.js';

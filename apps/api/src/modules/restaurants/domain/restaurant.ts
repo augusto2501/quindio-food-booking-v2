@@ -38,6 +38,8 @@ export interface RestaurantProps {
   tables: readonly DiningTable[];
   /** Concurrencia optimista: dos ediciones simultáneas no se pisan. */
   version: number;
+  /** Lectura de las reseñas (suma y cantidad de estrellas); el agregado no la modifica. */
+  rating: { sum: number; count: number };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -64,6 +66,7 @@ export class Restaurant {
       openingHours: [],
       tables: [],
       version: 1,
+      rating: { sum: 0, count: 0 },
       createdAt: input.now,
       updatedAt: input.now,
     });
@@ -79,6 +82,11 @@ export class Restaurant {
   get version(): number { return this.props.version; }
   get updatedAt(): Date { return this.props.updatedAt; }
   get isPublished(): boolean { return this.props.status === 'PUBLISHED'; }
+  /** Promedio con un decimal; null si todavía no hay reseñas. */
+  get rating(): { average: number; count: number } | null {
+    const { sum, count } = this.props.rating;
+    return count === 0 ? null : { average: Math.round((sum / count) * 10) / 10, count };
+  }
 
   get activeTables(): DiningTable[] {
     return this.props.tables.filter((t) => t.active);

@@ -16,7 +16,10 @@ Reservas de mesa en restaurantes de los 12 municipios del Quindío. Es la nueva 
 - **Clientes**: buscan restaurantes por municipio y cocina, ven horarios con mesa realmente libre, reservan con confirmación inmediata y cancelan hasta 2 horas antes.
 - **Restaurantes**: crean su perfil con foto de portada, publican su **carta** (entradas, platos fuertes, postres y bebidas, con foto y precio en pesos), definen horario y mesas, publican, ven la agenda del día y marcan quién llegó.
 - **Precios claros**: cada restaurante muestra su rango por persona (de `$` = menos de $25.000 a `$$$$` = más de $90.000) y cada plato su precio en COP.
-- **Correos**: bienvenida, confirmación y cancelación.
+- **Reseñas verificadas**: solo opina quien fue con reserva y el restaurante marcó como "llegó" (una reseña por visita, hasta 30 días después). Promedio y distribución por estrellas; el restaurante responde en público. Listado ordenable por "Mejor calificados".
+- **Experiencias y eventos**: catas de café, cenas maridadas, clases de cocina, música en vivo y recorridos por finca con **cupos limitados**. El cliente reserva sus cupos (hasta 6), el total se calcula en el servidor y puede cancelar hasta 24 horas antes; si el restaurante cancela, avisa por correo a cada inscrito.
+- **Estadísticas del restaurante**: reservas por día, horas de llegada, días de la semana, personas esperadas e inasistencia, en rangos de 7, 30 y 90 días (hora de Colombia), con tabla accesible de los mismos datos.
+- **Correos**: bienvenida, confirmación y cancelación de reservas y de experiencias.
 
 ## Arranque rápido (Docker)
 
@@ -33,17 +36,17 @@ docker compose up -d --build     # postgres → migraciones → api → web
 
 ### Datos de demostración
 
-Diez restaurantes inventados pero verosímiles (Filandia, Salento, Circasia, Quimbaya, Armenia, Calarcá y Montenegro), con carta, horario, mesas y fotos reales con licencia libre:
+Diez restaurantes inventados pero verosímiles (Filandia, Salento, Circasia, Quimbaya, Armenia, Calarcá y Montenegro), con carta, horario, mesas y fotos reales con licencia libre. Además: unas 770 reservas cerradas de los últimos dos meses (para las estadísticas), unas 340 reseñas verificadas con respuestas de los dueños y 7 experiencias próximas con cupos ya tomados. El historial se crea con los mismos casos de uso de la API, "viajando" el reloj al pasado, así cumple todas las reglas del dominio:
 
 ```bash
 docker compose --profile demo run --rm seed-demo   # idempotente: se puede repetir
 ```
 
-- Usuarios `<nombre>@demo.quindiofoodbooking.co` (cliente: `cliente@…`; dueños: `gloria.restrepo@…`, `andres.giraldo@…`, `mariana.ocampo@…`, `juanpablo.arango@…`, `luisa.quintero@…`).
+- Usuarios `<nombre>@demo.quindiofoodbooking.co` (clientes: `cliente@…`, `valentina.mejia@…` y otros 7; dueños: `gloria.restrepo@…`, `andres.giraldo@…`, `mariana.ocampo@…`, `juanpablo.arango@…`, `luisa.quintero@…`).
 - Contraseña común en `secrets/demo_password` (la crea `generate-env.sh`).
 - Fotos: Wikimedia Commons (CC0, CC BY y CC BY-SA), servidas desde el propio sitio; autor y licencia en `/creditos-fotos`.
 
-Prueba de punta a punta (49 verificaciones: CSP, JWT, roles, carrera por la misma mesa, rotación de sesión…):
+Prueba de punta a punta (60 verificaciones: CSP, JWT, roles, carrera por la misma mesa, reseñas sin visita, sobreventa de cupos, estadísticas, rotación de sesión…):
 
 ```bash
 ./scripts/smoke.sh

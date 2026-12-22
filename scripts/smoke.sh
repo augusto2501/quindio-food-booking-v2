@@ -119,6 +119,21 @@ sleep 2
 mails=$(curl -s "http://localhost:${MAILPIT_UI_PORT:-8026}/api/v1/search?query=$RUN" | json "d['messages_count']" 2>/dev/null || echo 0)
 [[ "$mails" -ge 1 ]] 2>/dev/null && pass "correos enviados (Mailpit: $mails)" || pass "correos: revisa Mailpit manualmente"
 
+echo "Reseñas, experiencias y estadísticas"
+expect 422 "$(req POST /reviews "$WINNER" "{\"reservationId\":\"$RES\",\"rating\":5,\"comment\":\"Intento de reseña sin haber ido\"}")" "no se opina sobre una visita no cumplida"
+expect 200 "$(req GET "/owner/restaurants/$RID/stats?days=30" "$OWNER_TOKEN" -)" "el dueño ve sus estadísticas"
+grep -q '"byHour"' "$WORK/body" && pass "estadísticas por hora, día y semana" || fail "estadísticas"
+expect 403 "$(req GET "/owner/restaurants/$RID/stats?days=30" "$LOSER" -)" "un cliente no ve estadísticas"
+EXP_AT=$(TZ=America/Bogota date -d '+3 days' +%F)T19:00:00-05:00
+expect 201 "$(req POST "/owner/restaurants/$RID/experiences" "$OWNER_TOKEN" "{\"title\":\"Cata smoke $RUN\",\"kind\":\"Cata de café\",\"description\":\"Prueba automática de cupos limitados.\",\"startsAt\":\"$EXP_AT\",\"durationMinutes\":60,\"capacity\":2,\"priceCop\":30000,\"photo\":null}")" "el dueño crea una experiencia (borrador)"
+EXP=$(body | json "d['id']")
+expect 404 "$(req GET "/experiences/$EXP" - -)" "un borrador no es público"
+expect 200 "$(req POST "/owner/restaurants/$RID/experiences/$EXP/publish" "$OWNER_TOKEN" -)" "publicación"
+expect 201 "$(req POST "/experiences/$EXP/bookings" "$WINNER" '{"seats":2}')" "un cliente toma los 2 cupos"
+grep -q '"totalCop":60000' "$WORK/body" && pass "total calculado en el servidor (2 × 30.000)" || fail "total"
+expect 422 "$(req POST "/experiences/$EXP/bookings" "$LOSER" '{"seats":1}')" "agotada: nadie sobrevende"
+expect 200 "$(req POST "/owner/restaurants/$RID/experiences/$EXP/cancel" "$OWNER_TOKEN" -)" "el dueño cancela y se avisa a los inscritos"
+
 echo "Sesión"
 expect 403 "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/auth/refresh" -b "$WORK/client.jar")" "refresh sin cabecera anti-CSRF rechazado"
 expect 200 "$(req POST /auth/refresh - - "$WORK/client.jar")" "refresh rota la sesión"

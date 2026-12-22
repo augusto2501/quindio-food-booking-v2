@@ -29,6 +29,20 @@
       "when": 1797905445780,
       "tag": "0003_restaurant_menu",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797907326767,
+      "tag": "0004_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797907579865,
+      "tag": "0005_experiences",
+      "breakpoints": true
     }
   ]
 }

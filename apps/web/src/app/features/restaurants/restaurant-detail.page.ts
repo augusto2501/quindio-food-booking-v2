@@ -7,7 +7,10 @@ import { RestaurantsApi } from '../../core/api/restaurants.api';
 import { formatTime, priceRange, priceSymbols, weekdayName } from '../../shared/format';
 import { RestaurantCover } from '../../shared/ui/restaurant-cover';
 import { Spinner } from '../../shared/ui/spinner';
+import { RestaurantExperiences } from './restaurant-experiences';
 import { RestaurantMenu } from './restaurant-menu';
+import { RestaurantReviews } from './restaurant-reviews';
+import { Stars } from '../../shared/ui/stars';
 import { BookingPanel } from './booking-panel';
 
 /** Lunes primero, como se lee un horario en Colombia. */
@@ -16,7 +19,7 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 @Component({
   selector: 'qfb-restaurant-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RestaurantCover, BookingPanel, Spinner, RestaurantMenu],
+  imports: [RouterLink, RestaurantCover, BookingPanel, Spinner, RestaurantMenu, RestaurantExperiences, RestaurantReviews, Stars],
   template: `
     @if (restaurant(); as r) {
       <article>
@@ -28,6 +31,13 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
               <a routerLink="/restaurantes" class="text-sm font-semibold text-cream/80 hover:text-cream">← Restaurantes</a>
               <p class="mt-4 text-xs font-bold tracking-[0.28em] text-gold-300 uppercase">{{ r.cuisine }} · {{ r.municipality }}</p>
               <h1 class="mt-2 max-w-3xl text-[clamp(2.4rem,1.4rem+3.5vw,4.5rem)] leading-none !text-cream">{{ r.name }}</h1>
+              @if (r.rating; as rating) {
+                <a href="#titulo-resenas" class="mt-4 inline-flex items-center gap-2 rounded-full bg-cream/10 px-4 py-1.5 text-sm text-cream backdrop-blur-sm transition hover:bg-cream/20">
+                  <qfb-stars [value]="rating.average" [size]="16" />
+                  <strong>{{ rating.average.toLocaleString('es-CO', { minimumFractionDigits: 1 }) }}</strong>
+                  <span class="text-cream/75">· {{ rating.count }} {{ rating.count === 1 ? 'reseña verificada' : 'reseñas verificadas' }}</span>
+                </a>
+              }
             </div>
           </div>
         </header>
@@ -50,6 +60,8 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
             <qfb-restaurant-menu [slug]="r.slug" />
 
+            <qfb-restaurant-experiences [slug]="r.slug" />
+
             <section aria-labelledby="titulo-horario">
               <h2 id="titulo-horario" class="text-3xl">Horario</h2>
               <ul class="mt-5 divide-y divide-line rounded-3xl border border-line bg-cream">
@@ -65,6 +77,8 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
                 }
               </ul>
             </section>
+
+            <qfb-restaurant-reviews [slug]="r.slug" />
           </div>
           <qfb-booking-panel class="min-w-0" [restaurant]="r" />
         </div>

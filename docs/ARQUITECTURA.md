@@ -12,13 +12,15 @@ Web y API comparten **un solo origen** (nginx hace de proxy de `/api`). Así no 
 
 ## Monolito modular
 
-Un solo despliegue, cuatro módulos con límites estrictos. Se pueden extraer como servicios más adelante sin rehacer el dominio ([ADR-0001](adr/0001-monolito-modular.md)).
+Un solo despliegue, seis módulos con límites estrictos. Se pueden extraer como servicios más adelante sin rehacer el dominio ([ADR-0001](adr/0001-monolito-modular.md)).
 
 | Módulo | Responsabilidad | Esquema en PostgreSQL |
 |---|---|---|
 | `identity` | Registro, ingreso, roles, sesiones y JWT | `identity` |
 | `restaurants` | Perfil, horario, mesas, publicación, catálogo público | `restaurants` |
-| `reservations` | Disponibilidad, reservas, cancelación, agenda del restaurante | `reservations` |
+| `reservations` | Disponibilidad, reservas, cancelación, agenda y estadísticas del restaurante | `reservations` |
+| `reviews` | Reseñas verificadas de visitas cumplidas y respuestas del restaurante | `reviews` |
+| `experiences` | Experiencias con cupos limitados, inscripciones y cancelaciones | `experiences` |
 | `notifications` | Correos transaccionales con reintentos e idempotencia | `notifications` |
 
 ### Reglas de los límites (verificadas por `apps/api/test/architecture.spec.ts`)
@@ -31,7 +33,9 @@ Un solo despliegue, cuatro módulos con límites estrictos. Se pueden extraer co
 ### Comunicación entre módulos
 
 - **Consultas síncronas por fachada**: `reservations` pregunta a `RestaurantsFacade` el perfil de reserva y a `IdentityFacade` el contacto del cliente. Los adaptadores `RestaurantDirectory` y `CustomerDirectory` (capa anticorrupción) traducen esos datos al lenguaje de reservas.
-- **Eventos de dominio asíncronos**: `identity.user-registered`, `reservations.confirmed` y `reservations.cancelled` se publican **después del commit** (si la transacción falla, no sale ningún correo). `notifications` los escucha.
+- **Reseñas**: `reviews` consulta la visita a `ReservationsFacade.findVisit` (estado, dueño, fecha) y el restaurante a `RestaurantsFacade`. Al publicar una reseña, en la **misma transacción**, pide a `RestaurantsFacade.adjustRating` sumar la calificación a la proyección `rating_sum` / `rating_count` del restaurante, con un incremento atómico en SQL (dos reseñas simultáneas no se pisan). El listado y el orden "Mejor calificados" leen esa proyección sin recalcular.
+- **Experiencias**: `experiences` usa `RestaurantsFacade` para saber quién administra el restaurante y si está publicado; los cupos se toman con un `UPDATE … WHERE seats_taken + n <= capacity` atómico, así nunca se sobrevende.
+- **Eventos de dominio asíncronos**: `identity.user-registered`, `reservations.confirmed`, `reservations.cancelled`, `experiences.booked` y `experiences.booking-cancelled` se publican **después del commit** (si la transacción falla, no sale ningún correo). `notifications` los escucha.
 
 ## Capas dentro de cada módulo
 
