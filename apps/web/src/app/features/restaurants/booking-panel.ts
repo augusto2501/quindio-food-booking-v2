@@ -8,18 +8,19 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { ToastService } from '../../core/ui/toast.service';
 import { formatDateTime, formatDay, formatTime, localDate } from '../../shared/format';
 import { Spinner } from '../../shared/ui/spinner';
+import { Icon } from '../../shared/ui/icon';
 
 const DAYS_SHOWN = 14;
 
 @Component({
   selector: 'qfb-booking-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Spinner],
+  imports: [RouterLink, Spinner, Icon],
   template: `
     <aside class="card sticky top-24 overflow-hidden" aria-labelledby="titulo-reserva">
       @if (confirmed(); as r) {
         <div class="bg-forest-900 p-7 text-cream">
-          <p class="text-xs font-bold tracking-[0.28em] text-gold-300 uppercase">Reserva confirmada</p>
+          <p class="text-sm font-semibold text-gold-300">Reserva confirmada</p>
           <p class="mt-3 font-display text-4xl text-cream">{{ r.code }}</p>
           <p class="mt-3 text-sm text-cream/80">{{ when(r.startsAt) }} · {{ r.partySize }} {{ r.partySize === 1 ? 'persona' : 'personas' }} · {{ r.tableLabel }}</p>
         </div>
@@ -37,9 +38,9 @@ const DAYS_SHOWN = 14;
           <div>
             <span class="field-label" id="lbl-personas">Personas</span>
             <div class="flex items-center gap-3" role="group" aria-labelledby="lbl-personas">
-              <button type="button" class="grid size-11 place-items-center rounded-full border border-line text-xl hover:border-forest-500 disabled:opacity-40" aria-label="Una persona menos" [disabled]="partySize() <= 1" (click)="setParty(partySize() - 1)">−</button>
+              <button type="button" class="grid size-11 place-items-center rounded-full border border-line text-xl hover:border-forest-500 disabled:opacity-40" aria-label="Una persona menos" [disabled]="partySize() <= 1" (click)="setParty(partySize() - 1)"><qfb-icon name="minus" /></button>
               <output class="w-10 text-center font-display text-3xl text-forest-900" aria-live="polite">{{ partySize() }}</output>
-              <button type="button" class="grid size-11 place-items-center rounded-full border border-line text-xl hover:border-forest-500 disabled:opacity-40" aria-label="Una persona más" [disabled]="partySize() >= restaurant().maxPartySize" (click)="setParty(partySize() + 1)">+</button>
+              <button type="button" class="grid size-11 place-items-center rounded-full border border-line text-xl hover:border-forest-500 disabled:opacity-40" aria-label="Una persona más" [disabled]="partySize() >= restaurant().maxPartySize" (click)="setParty(partySize() + 1)"><qfb-icon name="plus" /></button>
             </div>
           </div>
 

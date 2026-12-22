@@ -11,10 +11,10 @@ import { asPhotoKey, photoFocus, photoSrcSet, photoSrc } from '../photos';
   imports: [RouterLink],
   template: `
     <a [routerLink]="['/experiencias', experience().id]"
-      class="group card flex h-full flex-col overflow-hidden transition duration-500 ease-(--ease-out-expo) hover:-translate-y-1 hover:shadow-(--shadow-float)">
+      class="group card flex h-full flex-col overflow-hidden transition duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.99] hover:shadow-(--shadow-float)">
       <div class="relative aspect-[16/10] overflow-hidden bg-forest-900">
         @if (photo(); as key) {
-          <img class="size-full object-cover transition duration-700 ease-(--ease-out-expo) group-hover:scale-[1.04]"
+          <img class="size-full object-cover transition duration-300 ease-(--ease-out) group-hover:scale-[1.03]"
             [src]="src(key)" [srcset]="srcset(key)" sizes="(min-width: 1024px) 30vw, 90vw" [style.object-position]="focus(key)"
             alt="" width="720" height="450" loading="lazy" decoding="async" />
         }

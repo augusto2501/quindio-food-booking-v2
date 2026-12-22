@@ -43,7 +43,7 @@ const EMPTY: MenuItemInput = {
           </p>
         }
         @for (group of groups(); track group.category) {
-          <h3 class="mt-8 eyebrow">{{ group.category }}</h3>
+          <h3 class="mt-8 text-xl">{{ group.category }}</h3>
           <ul class="mt-3 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-cream">
             @for (item of group.items; track item.id) {
               <li class="flex items-center gap-4 p-3" [class.opacity-60]="!item.available">

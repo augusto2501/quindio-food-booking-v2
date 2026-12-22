@@ -19,8 +19,7 @@ import { ReviewForm } from './review-form';
   imports: [RouterLink, Spinner, StatusBadge, Stars, ReviewForm, MyExperiences],
   template: `
     <section class="mx-auto max-w-4xl px-5 py-14 lg:px-8">
-      <p class="eyebrow">Tu agenda</p>
-      <h1 class="mt-3 text-5xl">Mis reservas</h1>
+      <h1 class="text-5xl">Mis reservas</h1>
 
       @if (loading()) {
         <div class="mt-10"><qfb-spinner /></div>

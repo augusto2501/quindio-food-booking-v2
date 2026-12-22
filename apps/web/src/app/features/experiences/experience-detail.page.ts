@@ -9,11 +9,12 @@ import { ToastService } from '../../core/ui/toast.service';
 import { formatCop, formatDateTime, formatDuration } from '../../shared/format';
 import { asPhotoKey, PHOTOS, photoFocus, photoSrc, photoSrcSet } from '../../shared/photos';
 import { Spinner } from '../../shared/ui/spinner';
+import { Icon } from '../../shared/ui/icon';
 
 @Component({
   selector: 'qfb-experience-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Spinner],
+  imports: [RouterLink, Spinner, Icon],
   template: `
     @if (notFound()) {
       <section class="mx-auto max-w-2xl px-5 py-24 text-center">
@@ -29,7 +30,7 @@ import { Spinner } from '../../shared/ui/spinner';
         }
         <div class="absolute inset-0 -z-10 bg-gradient-to-t from-forest-900 via-forest-900/60 to-forest-900/10"></div>
         <div class="mx-auto max-w-7xl px-5 pt-32 pb-12 lg:px-8">
-          <a routerLink="/experiencias" class="text-sm font-semibold text-cream/80 hover:text-cream">← Todas las experiencias</a>
+          <a routerLink="/experiencias" class="inline-flex items-center gap-1.5 transition-[gap] duration-200 hover:gap-2.5 text-sm font-semibold text-cream/80 hover:text-cream"><qfb-icon name="arrow-left" /> Todas las experiencias</a>
           <p class="mt-6 chip !border-cream/30 !bg-cream/10 !text-cream">{{ e.kind }}</p>
           <h1 class="mt-4 max-w-3xl text-5xl leading-[1.05] text-cream md:text-6xl">{{ e.title }}</h1>
           <p class="mt-4 text-lg text-cream/85">
@@ -71,9 +72,9 @@ import { Spinner } from '../../shared/ui/spinner';
               <div class="mt-6">
                 <span class="field-label" id="cupos-label">Cupos</span>
                 <div class="flex items-center justify-between rounded-2xl border border-line bg-paper p-2" role="group" aria-labelledby="cupos-label">
-                  <button type="button" class="grid size-11 place-items-center rounded-xl bg-cream text-xl font-bold text-forest-900 transition hover:bg-forest-50 disabled:opacity-40" [disabled]="seats() <= 1" (click)="seats.set(seats() - 1)" aria-label="Quitar un cupo">−</button>
+                  <button type="button" class="grid size-11 place-items-center rounded-xl bg-cream text-xl font-bold text-forest-900 transition hover:bg-forest-50 disabled:opacity-40" [disabled]="seats() <= 1" (click)="seats.set(seats() - 1)" aria-label="Quitar un cupo"><qfb-icon name="minus" /></button>
                   <output class="font-display text-3xl text-forest-900" aria-live="polite">{{ seats() }}</output>
-                  <button type="button" class="grid size-11 place-items-center rounded-xl bg-cream text-xl font-bold text-forest-900 transition hover:bg-forest-50 disabled:opacity-40" [disabled]="seats() >= maxSeats()" (click)="seats.set(seats() + 1)" aria-label="Agregar un cupo">+</button>
+                  <button type="button" class="grid size-11 place-items-center rounded-xl bg-cream text-xl font-bold text-forest-900 transition hover:bg-forest-50 disabled:opacity-40" [disabled]="seats() >= maxSeats()" (click)="seats.set(seats() + 1)" aria-label="Agregar un cupo"><qfb-icon name="plus" /></button>
                 </div>
                 <p class="mt-2 flex justify-between text-sm"><span class="text-ink-soft">Total a pagar en el lugar</span><strong class="text-forest-900">{{ total() === 0 ? 'Sin costo' : cop(total()) }}</strong></p>
               </div>

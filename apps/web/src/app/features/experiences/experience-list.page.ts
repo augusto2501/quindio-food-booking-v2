@@ -18,8 +18,7 @@ const oneOf = <T extends string>(list: readonly T[], value: string | undefined):
     <section class="relative overflow-hidden border-b border-line bg-forest-900 text-cream">
       <div class="mx-auto grid max-w-7xl gap-8 px-5 py-16 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:px-8">
         <div>
-          <p class="text-xs font-bold tracking-[0.3em] text-gold-300 uppercase">Cupos limitados</p>
-          <h1 class="mt-4 text-5xl leading-[1.02] text-cream md:text-6xl">Experiencias para vivir<br /><em class="text-gold-300">el Quindío</em> despacio.</h1>
+          <h1 class="text-5xl leading-[1.02] text-cream md:text-6xl">Experiencias para vivir el Quindío despacio.</h1>
         </div>
         <p class="max-w-md text-lg leading-relaxed text-cream/80">
           Catas en finca, cenas maridadas, clases de cocina y noches de música. Lo organizan los propios restaurantes; tú solo reservas tu cupo.

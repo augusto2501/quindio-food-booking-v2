@@ -44,6 +44,9 @@
   --shadow-lift: 0 1px 0 rgb(29 23 18 / 0.04), 0 1px 2px rgb(29 23 18 / 0.04), 0 22px 44px -26px rgb(29 23 18 / 0.32);
   --shadow-float: 0 2px 6px rgb(15 30 24 / 0.06), 0 32px 64px -30px rgb(15 30 24 / 0.5);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Curvas de interfaz (Emil Kowalski): salida fuerte y movimiento en pantalla. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --animate-rise: rise 700ms var(--ease-out-expo) both;
   @keyframes rise {
@@ -56,6 +59,19 @@
   html {
     color-scheme: light;
     -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--color-gold-500) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input, textarea {
+    caret-color: var(--color-terracotta-600);
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: from-font;
+  }
+  /* Cifras de ancho fijo donde se comparan números. */
+  table, output, time {
+    font-variant-numeric: tabular-nums;
   }
   body {
     @apply bg-paper font-sans text-ink;
@@ -82,25 +98,24 @@
 }
 
 /* Utilidades propias (Tailwind v4): se pueden combinar con variantes como hover: o sm:. */
+/* Botones: responden al presionar (scale 0.97, 160 ms) en vez de flotar al pasar el cursor. */
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide
-    transition duration-200 ease-(--ease-out-expo) disabled:cursor-not-allowed disabled:opacity-50;
+    transition-[transform,background-color,border-color,color,box-shadow] duration-160 ease-(--ease-out)
+    active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
 }
 @utility btn-primary {
   @apply btn bg-terracotta-600 text-cream shadow-[0_10px_24px_-14px_rgb(151_78_46/0.85),inset_0_1px_0_rgb(255_255_255/0.12)]
-    hover:-translate-y-0.5 hover:bg-terracotta-700 active:translate-y-0;
+    hover:bg-terracotta-700;
 }
 @utility btn-forest {
-  @apply btn bg-forest-900 text-cream shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:-translate-y-0.5 hover:bg-forest-700 active:translate-y-0;
+  @apply btn bg-forest-900 text-cream shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-forest-700;
 }
 @utility btn-ghost {
   @apply btn border border-line bg-cream/60 text-forest-900 hover:border-gold-500/70 hover:bg-cream;
 }
 @utility btn-danger {
   @apply btn border border-danger/30 bg-cream text-danger hover:bg-danger hover:text-cream;
-}
-@utility eyebrow {
-  @apply text-[0.7rem] font-bold tracking-[0.28em] text-gold-700 uppercase;
 }
 @utility card {
   @apply rounded-(--radius-card) border border-line bg-cream shadow-(--shadow-lift);

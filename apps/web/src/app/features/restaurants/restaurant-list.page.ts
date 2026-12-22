@@ -6,6 +6,7 @@ import { RestaurantsApi } from '../../core/api/restaurants.api';
 import { RestaurantCard } from '../../shared/ui/restaurant-card';
 import { Spinner } from '../../shared/ui/spinner';
 import { optionsOf, Select, type SelectOption } from '../../shared/ui/select';
+import { Icon } from '../../shared/ui/icon';
 
 const PAGE_SIZE = 12;
 const SEARCH_DEBOUNCE_MS = 350;
@@ -17,13 +18,12 @@ const oneOf = <T extends string>(options: readonly T[], value: string | undefine
 @Component({
   selector: 'qfb-restaurant-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RestaurantCard, Spinner, Select],
+  imports: [RestaurantCard, Spinner, Select, Icon],
   template: `
     <section class="mx-auto max-w-7xl px-5 pt-14 lg:px-8">
-      <p class="eyebrow">Directorio</p>
-      <h1 class="mt-3 text-5xl">
+      <h1 class="text-5xl">
         Restaurantes
-        @if (selectedMunicipality()) { <span class="text-terracotta-600 italic">en {{ selectedMunicipality() }}</span> }
+        @if (selectedMunicipality()) { <span class="text-ink-soft">en {{ selectedMunicipality() }}</span> }
       </h1>
 
       <form class="mt-10 grid gap-4 rounded-3xl border border-line bg-cream p-4 shadow-(--shadow-lift) md:grid-cols-[2fr_1fr_1fr_1fr]" role="search" (submit)="$event.preventDefault()">
@@ -64,9 +64,9 @@ const oneOf = <T extends string>(options: readonly T[], value: string | undefine
           }
           @if (totalPages() > 1) {
             <nav class="mt-12 flex items-center justify-center gap-3" aria-label="Paginación">
-              <button type="button" class="btn-ghost" [disabled]="currentPage() <= 1" (click)="navigate({ pagina: currentPage() - 1 })">← Anterior</button>
+              <button type="button" class="btn-ghost" [disabled]="currentPage() <= 1" (click)="navigate({ pagina: currentPage() - 1 })"><qfb-icon name="arrow-left" /> Anterior</button>
               <span class="text-sm text-ink-soft">Página {{ currentPage() }} de {{ totalPages() }}</span>
-              <button type="button" class="btn-ghost" [disabled]="currentPage() >= totalPages()" (click)="navigate({ pagina: currentPage() + 1 })">Siguiente →</button>
+              <button type="button" class="btn-ghost" [disabled]="currentPage() >= totalPages()" (click)="navigate({ pagina: currentPage() + 1 })">Siguiente <qfb-icon name="arrow-right" /></button>
             </nav>
           }
         }

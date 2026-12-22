@@ -14,8 +14,8 @@ import { PHOTOS } from '../../shared/photos';
       <section aria-labelledby="titulo-carta">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="eyebrow">Precios en pesos colombianos</p>
-            <h2 id="titulo-carta" class="mt-2 text-3xl">La carta</h2>
+            <h2 id="titulo-carta" class="text-3xl">La carta</h2>
+            <p class="mt-2 text-sm text-ink-soft">Precios en pesos colombianos</p>
           </div>
           <div class="flex flex-wrap gap-2" role="tablist" aria-label="Secciones de la carta">
             @for (g of groups(); track g.category) {

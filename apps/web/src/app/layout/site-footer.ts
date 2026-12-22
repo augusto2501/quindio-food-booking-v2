@@ -17,7 +17,7 @@ import { RestaurantsApi } from '../core/api/restaurants.api';
           </p>
         </div>
         <div>
-          <p class="text-xs font-bold tracking-[0.28em] text-gold-300 uppercase">Municipios</p>
+          <p class="text-sm font-semibold text-gold-300">Municipios</p>
           <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-paper/70">
             @for (m of municipalities(); track m.municipality) {
               <li>
@@ -29,7 +29,7 @@ import { RestaurantsApi } from '../core/api/restaurants.api';
           </ul>
         </div>
         <div class="text-sm text-paper/70">
-          <p class="text-xs font-bold tracking-[0.28em] text-gold-300 uppercase">Plataforma</p>
+          <p class="text-sm font-semibold text-gold-300">Plataforma</p>
           <ul class="mt-4 space-y-1.5">
             <li><a routerLink="/registro" [queryParams]="{ rol: 'restaurante' }" class="hover:text-gold-300">Registra tu restaurante</a></li>
             <li><a routerLink="/privacidad" class="hover:text-gold-300">Tratamiento de datos (Ley 1581)</a></li>

@@ -59,8 +59,8 @@ import { createFormErrors } from '../../shared/zod-form';
               </div>
             </form>
           } @else if (r.reply) {
-            <div class="mt-4 rounded-2xl border-l-4 border-forest-500 bg-forest-50 px-4 py-3">
-              <p class="text-xs font-bold tracking-widest text-forest-700 uppercase">Tu respuesta</p>
+            <div class="mt-4 rounded-2xl border border-forest-100 bg-forest-50 px-4 py-3">
+              <p class="text-sm font-semibold text-forest-700">Tu respuesta</p>
               <p class="mt-1 text-sm whitespace-pre-line text-forest-900">{{ r.reply }}</p>
               <button type="button" class="mt-2 text-xs font-semibold text-forest-700 underline-offset-4 hover:underline" (click)="edit(r)">Editar respuesta</button>
             </div>

@@ -13,6 +13,7 @@ import { TablesEditor, type TableChange } from './tables-editor';
 import { ExperiencesManager } from './experiences-manager';
 import { ReviewsInbox } from './reviews-inbox';
 import { StatsDashboard } from './stats-dashboard';
+import { Icon } from '../../shared/ui/icon';
 
 type Tab = 'agenda' | 'estadisticas' | 'resenas' | 'experiencias' | 'perfil' | 'carta' | 'horario' | 'mesas';
 
@@ -30,15 +31,15 @@ const TABS: { id: Tab; label: string }[] = [
 @Component({
   selector: 'qfb-restaurant-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Spinner, ProfileForm, MenuEditor, OpeningHoursEditor, TablesEditor, DayReservations, StatsDashboard, ReviewsInbox, ExperiencesManager],
+  imports: [RouterLink, Spinner, ProfileForm, MenuEditor, OpeningHoursEditor, TablesEditor, DayReservations, StatsDashboard, ReviewsInbox, ExperiencesManager, Icon],
   template: `
     @if (restaurant(); as r) {
       <section class="mx-auto max-w-6xl px-5 py-14 lg:px-8">
-        <a routerLink="/panel" class="text-sm font-semibold text-ink-soft hover:text-ink">← Mis restaurantes</a>
+        <a routerLink="/panel" class="inline-flex items-center gap-1.5 transition-[gap] duration-200 hover:gap-2.5 text-sm font-semibold text-ink-soft hover:text-ink"><qfb-icon name="arrow-left" /> Mis restaurantes</a>
         <div class="mt-4 flex flex-wrap items-start justify-between gap-6">
           <div>
-            <p class="eyebrow">{{ r.cuisine }} · {{ r.municipality }}</p>
-            <h1 class="mt-2 text-5xl">{{ r.name }}</h1>
+            <h1 class="text-5xl">{{ r.name }}</h1>
+            <p class="mt-2 text-sm text-ink-soft">{{ r.cuisine }} en {{ r.municipality }}</p>
           </div>
           <div class="flex flex-col items-end gap-2">
             @if (r.status === 'PUBLISHED') {

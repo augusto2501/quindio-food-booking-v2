@@ -12,6 +12,7 @@ import { RestaurantMenu } from './restaurant-menu';
 import { RestaurantReviews } from './restaurant-reviews';
 import { Stars } from '../../shared/ui/stars';
 import { BookingPanel } from './booking-panel';
+import { Icon } from '../../shared/ui/icon';
 
 /** Lunes primero, como se lee un horario en Colombia. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -19,7 +20,7 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 @Component({
   selector: 'qfb-restaurant-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RestaurantCover, BookingPanel, Spinner, RestaurantMenu, RestaurantExperiences, RestaurantReviews, Stars],
+  imports: [RouterLink, RestaurantCover, BookingPanel, Spinner, RestaurantMenu, RestaurantExperiences, RestaurantReviews, Stars, Icon],
   template: `
     @if (restaurant(); as r) {
       <article>
@@ -28,9 +29,9 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
           <div class="absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-900/20 to-transparent"></div>
           <div class="absolute inset-x-0 bottom-0">
             <div class="mx-auto max-w-7xl px-5 pb-10 lg:px-8">
-              <a routerLink="/restaurantes" class="text-sm font-semibold text-cream/80 hover:text-cream">← Restaurantes</a>
-              <p class="mt-4 text-xs font-bold tracking-[0.28em] text-gold-300 uppercase">{{ r.cuisine }} · {{ r.municipality }}</p>
-              <h1 class="mt-2 max-w-3xl text-[clamp(2.4rem,1.4rem+3.5vw,4.5rem)] leading-none !text-cream">{{ r.name }}</h1>
+              <a routerLink="/restaurantes" class="inline-flex items-center gap-1.5 transition-[gap] duration-200 hover:gap-2.5 text-sm font-semibold text-cream/80 hover:text-cream"><qfb-icon name="arrow-left" /> Restaurantes</a>
+              <h1 class="mt-4 max-w-3xl text-[clamp(2.4rem,1.4rem+3.5vw,4.5rem)] leading-none !text-cream">{{ r.name }}</h1>
+              <p class="mt-3 text-lg text-cream/85">{{ r.cuisine }} en {{ r.municipality }}</p>
               @if (r.rating; as rating) {
                 <a href="#titulo-resenas" class="mt-4 inline-flex items-center gap-2 rounded-full bg-cream/10 px-4 py-1.5 text-sm text-cream backdrop-blur-sm transition hover:bg-cream/20">
                   <qfb-stars [value]="rating.average" [size]="16" />
@@ -85,8 +86,8 @@ const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
       </article>
     } @else if (error()) {
       <section class="mx-auto max-w-2xl px-5 py-24 text-center">
-        <p class="eyebrow">Error {{ status() }}</p>
-        <h1 class="mt-3 text-4xl">{{ error() }}</h1>
+        <h1 class="text-4xl">{{ error() }}</h1>
+        <p class="mt-3 text-ink-soft">Código {{ status() }}</p>
         <a routerLink="/restaurantes" class="btn-forest mt-8">Ver restaurantes</a>
       </section>
     } @else {

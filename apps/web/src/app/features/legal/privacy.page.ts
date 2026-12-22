@@ -6,9 +6,8 @@ import { PRIVACY_POLICY_VERSION } from '@qfb/contracts';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="mx-auto max-w-3xl px-5 py-14 leading-relaxed lg:px-8">
-      <p class="eyebrow">Versión {{ version }}</p>
-      <h1 class="mt-3 text-5xl">Política de tratamiento de datos</h1>
-      <p class="mt-6 text-lg text-ink-soft">En cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013.</p>
+      <h1 class="text-5xl">Política de tratamiento de datos</h1>
+      <p class="mt-6 text-lg text-ink-soft">Versión {{ version }}. En cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013.</p>
       <div class="mt-10 space-y-8 text-ink">
         <section>
           <h2 class="text-2xl">Qué datos tratamos</h2>

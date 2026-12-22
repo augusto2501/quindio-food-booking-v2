@@ -12,10 +12,10 @@ import { Stars } from './stars';
   template: `
     <a
       [routerLink]="['/restaurantes', restaurant().slug]"
-      class="group card block overflow-hidden transition duration-500 ease-(--ease-out-expo) hover:-translate-y-1 hover:shadow-(--shadow-float)"
+      class="group card block overflow-hidden transition duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.99] hover:shadow-(--shadow-float)"
     >
       <qfb-restaurant-cover
-        class="aspect-[16/10] transition duration-700 ease-(--ease-out-expo) group-hover:scale-[1.03]"
+        class="aspect-[16/10] transition duration-300 ease-(--ease-out) group-hover:scale-[1.03]"
         [name]="restaurant().name"
         [cuisine]="restaurant().cuisine"
         [municipality]="restaurant().municipality"
@@ -24,7 +24,7 @@ import { Stars } from './stars';
       />
       <div class="space-y-2 p-5">
         <div class="flex items-center justify-between gap-3">
-          <p class="eyebrow">{{ restaurant().cuisine }}</p>
+          <p class="text-sm font-semibold text-ink-soft">{{ restaurant().cuisine }}</p>
           @if (restaurant().rating; as rating) {
             <span class="flex items-center gap-1.5 text-sm">
               <qfb-stars [value]="rating.average" [size]="14" />

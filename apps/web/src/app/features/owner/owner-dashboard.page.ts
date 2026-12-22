@@ -15,8 +15,7 @@ import { ProfileForm } from './profile-form';
     <section class="mx-auto max-w-6xl px-5 py-14 lg:px-8">
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p class="eyebrow">Panel del restaurante</p>
-          <h1 class="mt-3 text-5xl">Mis restaurantes</h1>
+          <h1 class="text-5xl">Mis restaurantes</h1>
         </div>
         @if (!creating()) { <button type="button" class="btn-primary" (click)="creating.set(true)">+ Nuevo restaurante</button> }
       </div>
@@ -39,7 +38,7 @@ import { ProfileForm } from './profile-form';
             <li>
               <a [routerLink]="['/panel', r.id]" class="card group flex items-start justify-between gap-4 p-6 transition hover:-translate-y-0.5 hover:shadow-(--shadow-float)">
                 <div>
-                  <p class="eyebrow">{{ r.cuisine }} · {{ r.municipality }}</p>
+                  <p class="text-sm text-ink-soft">{{ r.cuisine }} en {{ r.municipality }}</p>
                   <p class="mt-2 font-display text-2xl text-forest-900 group-hover:text-terracotta-700">{{ r.name }}</p>
                   <p class="mt-2 text-sm text-ink-soft">{{ activeTables(r) }} mesas activas · {{ r.openingHours.length }} días de atención</p>
                 </div>

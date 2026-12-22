@@ -14,8 +14,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
             <path d="M-20 480 C 80 380 160 420 240 340 S 360 260 440 280" />
           </g>
         </svg>
-        <p class="relative text-xs font-bold tracking-[0.28em] text-gold-300 uppercase">{{ kicker() }}</p>
-        <p class="relative mt-6 font-display text-5xl leading-tight text-cream">{{ quote() }}</p>
+        <p class="relative font-display text-5xl leading-tight text-cream">{{ quote() }}</p>
+        <p class="relative mt-6 text-sm font-semibold text-gold-300">{{ kicker() }}</p>
       </div>
       <div class="card rounded-[2.5rem] p-8 sm:p-12 lg:rounded-l-none">
         <ng-content />

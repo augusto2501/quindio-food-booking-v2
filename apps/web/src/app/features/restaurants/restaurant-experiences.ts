@@ -12,8 +12,8 @@ import { ExperienceCard } from '../../shared/ui/experience-card';
   template: `
     @if (items().length) {
       <section aria-labelledby="titulo-experiencias">
-        <p class="eyebrow">Cupos limitados</p>
-        <h2 id="titulo-experiencias" class="mt-2 text-3xl">Próximas experiencias</h2>
+        <h2 id="titulo-experiencias" class="text-3xl">Próximas experiencias</h2>
+        <p class="mt-2 text-sm text-ink-soft">Cupos limitados, se pagan en el lugar</p>
         <div class="mt-6 grid gap-6 sm:grid-cols-2">
           @for (e of items(); track e.id) { <qfb-experience-card [experience]="e" /> }
         </div>

@@ -3,6 +3,7 @@ import type { ReviewsPage, ReviewView } from '@qfb/contracts';
 import { toApiError } from '../../core/api/api-error';
 import { ReviewsApi } from '../../core/api/reviews.api';
 import { formatMonthYear } from '../../shared/format';
+import { Icon } from '../../shared/ui/icon';
 import { Stars } from '../../shared/ui/stars';
 
 /** Reseñas verificadas: resumen con distribución y la lista paginada ("ver más"). */
@@ -10,13 +11,13 @@ import { Stars } from '../../shared/ui/stars';
   selector: 'qfb-restaurant-reviews',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block empty:hidden' },
-  imports: [Stars],
+  imports: [Stars, Icon],
   template: `
     <section aria-labelledby="titulo-resenas">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p class="eyebrow">Solo opina quien vino con reserva</p>
-          <h2 id="titulo-resenas" class="mt-2 text-3xl">Reseñas verificadas</h2>
+          <h2 id="titulo-resenas" class="text-3xl">Reseñas verificadas</h2>
+          <p class="mt-2 text-sm text-ink-soft">Solo opina quien vino con una reserva</p>
         </div>
       </div>
 
@@ -36,7 +37,7 @@ import { Stars } from '../../shared/ui/stars';
               <dl class="mt-6 space-y-2">
                 @for (row of bars(); track row.stars) {
                   <div class="grid grid-cols-[1.5rem_1fr_2rem] items-center gap-2 text-xs">
-                    <dt class="font-semibold">{{ row.stars }}★</dt>
+                    <dt class="flex items-center gap-0.5 font-semibold tabular-nums">{{ row.stars }}<qfb-icon name="star" [size]="10" class="text-gold-300" /></dt>
                     <dd class="h-2 overflow-hidden rounded-full bg-cream/15" [attr.aria-label]="row.count + ' reseñas de ' + row.stars + ' estrellas'">
                       <span class="block h-full rounded-full bg-gold-300 transition-transform duration-700 ease-(--ease-out-expo) origin-left" [style.transform]="'scaleX(' + row.share + ')'"></span>
                     </dd>
@@ -62,8 +63,8 @@ import { Stars } from '../../shared/ui/stars';
                     </div>
                     <p class="mt-3 leading-relaxed whitespace-pre-line text-ink">{{ r.comment }}</p>
                     @if (r.reply) {
-                      <div class="mt-4 rounded-2xl border-l-4 border-forest-500 bg-forest-50 px-4 py-3">
-                        <p class="text-xs font-bold tracking-widest text-forest-700 uppercase">Respuesta del restaurante</p>
+                      <div class="mt-4 rounded-2xl border border-forest-100 bg-forest-50 px-4 py-3">
+                        <p class="text-sm font-semibold text-forest-700">Respuesta del restaurante</p>
                         <p class="mt-1 text-sm leading-relaxed whitespace-pre-line text-forest-900">{{ r.reply }}</p>
                       </div>
                     }

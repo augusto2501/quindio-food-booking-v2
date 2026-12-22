@@ -7,8 +7,7 @@ import { LICENSE_URLS, PHOTOS, type PhotoKey } from '../../shared/photos';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="mx-auto max-w-5xl px-5 py-14 lg:px-8">
-      <p class="eyebrow">Licencias libres</p>
-      <h1 class="mt-3 text-5xl">Créditos de las fotografías</h1>
+      <h1 class="text-5xl">Créditos de las fotografías</h1>
       <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">
         Las fotos provienen de Wikimedia Commons. Se redimensionaron y convirtieron a WebP sin otros cambios.
         Las de licencia CC BY-SA se distribuyen con la misma licencia.
