@@ -37,7 +37,7 @@ import { ReviewForm } from './review-form';
                 </div>
                 <div>
                   <p class="font-display text-2xl text-forest-900">{{ r.restaurantName }}</p>
-                  <p class="mt-1 text-sm text-ink-soft capitalize">{{ when(r.startsAt) }}</p>
+                  <p class="mt-1 text-sm text-ink-soft first-letter:uppercase">{{ when(r.startsAt) }}</p>
                   <p class="text-sm text-ink-soft">{{ r.partySize }} {{ r.partySize === 1 ? 'persona' : 'personas' }} · {{ r.tableLabel }}</p>
                 </div>
                 <div class="flex flex-col items-start gap-2 sm:items-end">
@@ -77,7 +77,7 @@ import { ReviewForm } from './review-form';
             @for (r of past(); track r.id) {
               <li class="px-6 py-4 text-sm">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                  <span><strong class="text-forest-900">{{ r.restaurantName }}</strong> <span class="text-ink-soft capitalize">· {{ when(r.startsAt) }}</span></span>
+                  <span><strong class="text-forest-900">{{ r.restaurantName }}</strong> <span class="text-ink-soft">· {{ when(r.startsAt) }}</span></span>
                   <span class="flex items-center gap-3">
                     @if (reviewOf(r.id); as review) {
                       <qfb-stars [value]="review.rating" [size]="14" />

@@ -42,7 +42,7 @@ import { Icon } from '../../shared/ui/icon';
       <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-14 lg:grid-cols-[minmax(0,1fr)_24rem] lg:px-8">
         <div class="min-w-0 space-y-10">
           <dl class="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3">
-            <div class="bg-cream p-5"><dt class="field-label">Cuándo</dt><dd class="font-semibold capitalize">{{ when(e.startsAt) }}</dd></div>
+            <div class="bg-cream p-5"><dt class="field-label">Cuándo</dt><dd class="font-semibold first-letter:uppercase">{{ when(e.startsAt) }}</dd></div>
             <div class="bg-cream p-5"><dt class="field-label">Duración</dt><dd class="font-semibold">{{ duration(e.durationMinutes) }}</dd></div>
             <div class="bg-cream p-5"><dt class="field-label">Cupos</dt><dd class="font-semibold">{{ e.seatsLeft }} de {{ e.capacity }} disponibles</dd></div>
           </dl>

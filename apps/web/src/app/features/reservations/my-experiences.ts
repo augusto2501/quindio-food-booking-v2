@@ -23,7 +23,7 @@ import { formatCop, formatDateTime } from '../../shared/format';
             </div>
             <div>
               <a [routerLink]="['/experiencias', b.experience.id]" class="font-display text-2xl text-forest-900 hover:text-terracotta-700">{{ b.experience.title }}</a>
-              <p class="mt-1 text-sm text-ink-soft capitalize">{{ when(b.experience.startsAt) }}</p>
+              <p class="mt-1 text-sm text-ink-soft first-letter:uppercase">{{ when(b.experience.startsAt) }}</p>
               <p class="text-sm text-ink-soft">{{ b.experience.host.name }} · {{ b.seats }} {{ b.seats === 1 ? 'cupo' : 'cupos' }} · {{ b.totalCop === 0 ? 'sin costo' : cop(b.totalCop) + ' en el lugar' }}</p>
             </div>
             <div class="flex flex-col items-start gap-2 sm:items-end">
@@ -49,7 +49,7 @@ import { formatCop, formatDateTime } from '../../shared/format';
       <ul class="mt-4 divide-y divide-line rounded-3xl border border-line bg-cream">
         @for (b of past(); track b.id) {
           <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm">
-            <span><strong class="text-forest-900">{{ b.experience.title }}</strong> <span class="text-ink-soft capitalize">· {{ when(b.experience.startsAt) }}</span></span>
+            <span><strong class="text-forest-900">{{ b.experience.title }}</strong> <span class="text-ink-soft">· {{ when(b.experience.startsAt) }}</span></span>
             <span class="rounded-full px-3 py-1 text-xs font-bold" [class]="b.status === 'CANCELLED' ? 'bg-terracotta-50 text-terracotta-700' : 'bg-paper-deep text-ink-soft'">
               {{ b.status === 'CANCELLED' ? 'Cancelada' : 'Realizada' }}
             </span>

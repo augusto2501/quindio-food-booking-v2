@@ -100,12 +100,12 @@ interface Bar {
           </div>
           @if (hovered(); as h) {
             <div class="pointer-events-none absolute -top-3 right-0 rounded-xl bg-forest-900 px-3 py-2 text-xs text-cream shadow-(--shadow-float)" role="status">
-              <strong class="capitalize">{{ h.label }}</strong> · {{ h.value }} {{ h.value === 1 ? 'reserva' : 'reservas' }} · {{ h.detail }}
+              <strong class="inline-block first-letter:uppercase">{{ h.label }}</strong> · {{ h.value }} {{ h.value === 1 ? 'reserva' : 'reservas' }} · {{ h.detail }}
             </div>
           }
         </div>
-        <div class="mt-2 flex justify-between pl-9 text-[0.7rem] text-ink-soft capitalize">
-          <span>{{ day(s.from) }}</span><span>{{ day(s.to) }}</span>
+        <div class="mt-2 flex justify-between pl-9 text-[0.7rem] text-ink-soft">
+          <span class="first-letter:uppercase">{{ day(s.from) }}</span><span class="first-letter:uppercase">{{ day(s.to) }}</span>
         </div>
       </figure>
 
@@ -145,7 +145,7 @@ interface Bar {
             <thead class="sticky top-0 bg-cream text-ink-soft"><tr><th class="py-2 font-semibold">Día</th><th class="py-2 text-right font-semibold">Reservas</th><th class="py-2 text-right font-semibold">Personas</th></tr></thead>
             <tbody class="divide-y divide-line">
               @for (d of s.byDay; track d.date) {
-                <tr><td class="py-1.5 capitalize">{{ day(d.date) }}</td><td class="py-1.5 text-right">{{ d.reservations }}</td><td class="py-1.5 text-right">{{ d.covers }}</td></tr>
+                <tr><td class="py-1.5 first-letter:uppercase">{{ day(d.date) }}</td><td class="py-1.5 text-right">{{ d.reservations }}</td><td class="py-1.5 text-right">{{ d.covers }}</td></tr>
               }
             </tbody>
           </table>

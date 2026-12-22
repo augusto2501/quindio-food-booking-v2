@@ -126,7 +126,7 @@ const toIso = (date: string, time: string) => (date && time ? `${date}T${time}:0
                 <span class="text-xs text-ink-soft">{{ e.kind }}</span>
               </div>
               <p class="mt-1 font-display text-xl text-forest-900">{{ e.title }}</p>
-              <p class="text-sm text-ink-soft capitalize">{{ when(e.startsAt) }} · {{ e.priceCop === 0 ? 'gratis' : cop(e.priceCop) }}</p>
+              <p class="text-sm text-ink-soft first-letter:uppercase">{{ when(e.startsAt) }} · {{ e.priceCop === 0 ? 'gratis' : cop(e.priceCop) }}</p>
             </div>
             <div class="text-right">
               <p class="font-display text-2xl text-forest-900">{{ e.capacity - e.seatsLeft }}<span class="text-base text-ink-soft">/{{ e.capacity }}</span></p>

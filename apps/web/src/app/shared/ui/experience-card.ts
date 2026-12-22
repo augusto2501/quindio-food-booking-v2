@@ -22,7 +22,7 @@ import { asPhotoKey, photoFocus, photoSrcSet, photoSrc } from '../photos';
         <div class="absolute top-4 left-4 rounded-2xl bg-cream px-3 py-2 text-center shadow-(--shadow-lift)">
           <span class="block text-[0.6rem] font-bold tracking-[0.2em] text-terracotta-600 uppercase">{{ when().month }}</span>
           <span class="block font-display text-3xl leading-none text-forest-900">{{ when().day }}</span>
-          <span class="block text-[0.65rem] text-ink-soft capitalize">{{ when().weekday }}</span>
+          <span class="block text-[0.65rem] text-ink-soft first-letter:uppercase">{{ when().weekday }}</span>
         </div>
         <span class="absolute bottom-4 left-4 chip !bg-cream/90 !text-forest-900">{{ experience().kind }}</span>
       </div>
